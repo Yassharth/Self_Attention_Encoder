@@ -51,6 +51,33 @@ python scripts/run_ablations.py --arms padding heads pe --seeds 5
 python scripts/benchmark.py --seq-lens 128 256 512 1024
 ```
 
+### Measured results
+
+Run on PyTorch 2.15.0, CPU, 2 cores, 3 epochs, 15.7 min, seed 0. **Local CSV
+split — see the caveats below.**
+
+| Model | Test accuracy | Notes |
+| --- | --- | --- |
+| From-scratch encoder (2 layers, d_model 128) | **0.8895** | 3,597,058 params |
+| TF-IDF + logreg, unigram | 0.8971 | same split |
+| TF-IDF + logreg, uni+bigram | **0.9055** | same split — **beats the transformer** |
+
+Training: epoch 1 val 0.8749 → epoch 3 val 0.8793, with train loss falling
+0.404 → 0.144 against val loss *rising* 0.306 → 0.345. Classic overfitting after
+epoch 1; the saved checkpoint is selected on best validation accuracy.
+
+**Read these numbers carefully.** 0.8895 looks high against the 83–88% band
+predicted for a from-scratch model, but the baseline on the *same split* scores
+0.8971 — above the 0.8889 that Maas et al. report for bag of words on the
+official split. The split is therefore worth roughly **+0.8 points** of free
+accuracy, because the combined CSV cannot reproduce the official guarantee that
+train and test contain disjoint *movies*. Adjusted for that, the encoder lands
+at roughly 88.1% — inside the predicted band — and sits **1.6 points behind** the
+classical baseline, exactly as expected for two layers with no pretraining.
+
+The transferable result is the **gap between the model and a baseline on the
+same split**, not the absolute figure.
+
 ### If Hugging Face is unreachable
 
 Some networks block `huggingface.co`. Every script above has a CSV twin that
@@ -63,16 +90,27 @@ python scripts/train_imdb_csv.py --csv path/to/IMDB-Dataset.csv --save-figures
 Two caveats travel with any number produced this way, and both are printed at
 the top of every run:
 
-1. **Not the official split.** The circulating 50k CSV has Maas et al.'s
-   train/test boundary discarded. `attn/imdb_csv` makes its own seeded,
-   stratified split, so accuracies are **not** directly comparable to published
-   IMDb figures.
-2. **Duplicates removed first.** That file contains ~418 exactly-duplicated
-   reviews. Left in, a duplicate can straddle the train/test boundary and leak.
+1. **Movies are not disjoint across the split — this inflates accuracy.** Maas
+   et al. built the official split so train and test hold a *disjoint set of
+   movies*, specifically so that nothing is gained "by memorizing movie-unique
+   terms". The CSV carries no movie identifiers, so that cannot be rebuilt;
+   reviews of the same film land on both sides and plot terms, actor names and
+   titles become shortcuts. Measured cost: **about +0.8 points**.
+2. **Not the official boundary.** The proportions are reconstructed locally and
+   seeded, not inherited.
+3. **Duplicates removed first.** That file contains 418 exactly-duplicated
+   reviews. Left in, a duplicate can straddle the train/test boundary and leak
+   outright.
 
 The vocabulary is built from the training split only in both paths — building
 it over the whole file would leak test vocabulary into the model, which
 `tests/test_imdb_csv.py` asserts against.
+
+Always pair a CSV run with the baseline on the identical split:
+
+```bash
+python scripts/baseline.py --csv path/to/IMDB-Dataset.csv --seed 0
+```
 
 ---
 
