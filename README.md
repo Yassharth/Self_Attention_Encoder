@@ -51,6 +51,29 @@ python scripts/run_ablations.py --arms padding heads pe --seeds 5
 python scripts/benchmark.py --seq-lens 128 256 512 1024
 ```
 
+### If Hugging Face is unreachable
+
+Some networks block `huggingface.co`. Every script above has a CSV twin that
+reads the same corpus from a local two-column file (`review,sentiment`):
+
+```bash
+python scripts/train_imdb_csv.py --csv path/to/IMDB-Dataset.csv --save-figures
+```
+
+Two caveats travel with any number produced this way, and both are printed at
+the top of every run:
+
+1. **Not the official split.** The circulating 50k CSV has Maas et al.'s
+   train/test boundary discarded. `attn/imdb_csv` makes its own seeded,
+   stratified split, so accuracies are **not** directly comparable to published
+   IMDb figures.
+2. **Duplicates removed first.** That file contains ~418 exactly-duplicated
+   reviews. Left in, a duplicate can straddle the train/test boundary and leak.
+
+The vocabulary is built from the training split only in both paths — building
+it over the whole file would leak test vocabulary into the model, which
+`tests/test_imdb_csv.py` asserts against.
+
 ---
 
 ## The correctness gate
@@ -91,6 +114,10 @@ features `[h·d_k, (h+1)·d_k)`.
 | 8 | Padding invariance | Batch-mate lengths changing a prediction |
 | 9 | `gradcheck` in float64 | A wrong backward pass |
 | 10 | Parameter count equals PyTorch's | Benchmarking unequal models |
+
+Plus eight more in `tests/test_imdb_csv.py` covering the CSV fallback: duplicate
+removal, disjoint stratified splits, reproducibility, and that the vocabulary is
+built from the training split alone.
 
 Test 8 is the most convincing single number: one review scored alone, then
 inside a batch padded to 512, must agree to ~1e-6.
