@@ -1,0 +1,232 @@
+# Attention Mechanics — Custom Self-Attention Encoder
+
+Project 3, **Principles of Machine Intelligence** (M.Tech AI/ML).
+
+A scaled dot-product multi-head self-attention module built from scratch in
+pure PyTorch tensor operations, assembled into a mini-Transformer encoder, and
+benchmarked against PyTorch's native `nn.MultiheadAttention`.
+
+No high-level attention wrappers appear anywhere in the custom path — only
+`nn.Module`, `nn.Linear`, `matmul`, `softmax`, `view` and `transpose`.
+
+---
+
+## The claim this repository makes
+
+Most write-ups of this project conclude that PyTorch is faster because it is
+"optimised", which explains nothing. The measurable claim here is narrower and
+falsifiable:
+
+> The performance gap is governed by **which attention kernel gets dispatched**,
+> not by library code quality. With its default `need_weights=True`,
+> `nn.MultiheadAttention` runs the same materialise-the-L×L-matrix algorithm as
+> this implementation. Only `need_weights=False` unlocks the fused backends —
+> and that flag is under our control, so the effect can be switched on and off
+> and measured from both sides.
+
+Hence the benchmark has **three** arms, not two.
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/Yassharth/Self_Attention_Encoder.git
+cd Self_Attention_Encoder
+pip install -r requirements.txt
+
+# 1. The gate. Nothing downstream runs until this passes.
+python scripts/verify.py
+
+# 2. Classical baseline, for calibration (~1 minute)
+python scripts/baseline.py
+
+# 3. Train on IMDb
+python scripts/train_imdb.py --config configs/base.yaml --save-figures
+
+# 4. Ablations (Task 4) — 5 seeds per arm
+python scripts/run_ablations.py --arms padding heads pe --seeds 5
+
+# 5. Benchmark (Task 5) — run on a GPU, all arms in one session
+python scripts/benchmark.py --seq-lens 128 256 512 1024
+```
+
+---
+
+## The correctness gate
+
+The single most valuable thing in this repository is `scripts/verify.py`. It
+loads **identical weights** into our module and PyTorch's, and asserts the
+outputs agree to `1e-6`.
+
+Without that test you can only claim the implementation trains. With it you can
+claim it computes the **identical mathematical function** — a far stronger
+statement, and the reason every experiment downstream means anything.
+
+The weight mapping, which is also the answer to the most-asked viva question:
+
+```python
+# PyTorch packs Q, K, V into one (3E, E) tensor, in that row order.
+mha.in_proj_weight.copy_(torch.cat([w_q.weight, w_k.weight, w_v.weight], dim=0))
+mha.in_proj_bias.copy_(torch.cat([w_q.bias,   w_k.bias,   w_v.bias],   dim=0))
+mha.out_proj.weight.copy_(out_proj.weight)
+mha.out_proj.bias.copy_(out_proj.bias)
+```
+
+Three conditions must hold or the comparison is invalid: dropout 0 with both in
+`.eval()`; `batch_first=True`; and contiguous head chunks, so head *h* owns
+features `[h·d_k, (h+1)·d_k)`.
+
+### The ten tests
+
+| # | Test | What it rules out |
+| --- | --- | --- |
+| 1 | Equivalence to PyTorch, fp32 | A different function from the reference |
+| 2 | Shapes, incl. `L=1`, `N=1`, `H=1` | Broadcast errors at the edges |
+| 3 | Attention rows sum to 1 | Softmax on the wrong axis |
+| 4 | Masked keys get exactly `0.0` | Mask applied after softmax |
+| 5 | Fully-masked row → zeros, not NaN | The 0/0 case poisoning a batch |
+| 6 | Causal: perturbing *j* leaves *i<j* fixed | A transposed mask |
+| 7 | Permutation equivariance without PE | Accidental position dependence |
+| 8 | Padding invariance | Batch-mate lengths changing a prediction |
+| 9 | `gradcheck` in float64 | A wrong backward pass |
+| 10 | Parameter count equals PyTorch's | Benchmarking unequal models |
+
+Test 8 is the most convincing single number: one review scored alone, then
+inside a batch padded to 512, must agree to ~1e-6.
+
+### The synthetic oracle
+
+On IMDb there is no ground truth for attention — a subtly broken model still
+trains to a plausible number. The synthetic tasks are small enough that the
+required computation is known in advance, so the map can be checked.
+
+What each task actually demands — **measured, not assumed**:
+
+| Task | Trained attention | Why |
+| --- | --- | --- |
+| **reverse** | clean anti-diagonal | information must cross the sequence; attention is the only path |
+| copy | **diffuse**, even at 100% | the residual stream already carries token *i* to position *i* |
+| sort | column structure | attention is needed, but the solution is not unique |
+
+The copy result is worth putting in the report. A model reaches **100% accuracy
+with attention that learned nothing**, because the identity path solves the task
+by itself. That is precisely why a good IMDb score proves nothing about the
+attention map — and why `reverse` is the gate.
+
+`verify.py` additionally asserts that reverse **fails** without positional
+encoding (measured: 100% with, 22.6% without), which turns the
+permutation-equivariance argument from a claim in the report into a fact.
+
+---
+
+## Repository layout
+
+```
+src/attn/
+  functional.py   pure tensor maths — no nn.Module, ports to NumPy
+  modules.py      SingleHeadAttention, MultiHeadAttention, encoder, classifier
+  data.py         IMDb pipeline, vocabulary, synthetic tasks
+  train.py        training loops for IMDb and synthetic
+  bench.py        Task 5 benchmark: timing, memory, backend detection
+  viz.py          heatmaps, per-head grids, rollout, ablation bars
+  utils.py        seeding, config, run metadata
+tests/            the ten-test suite
+scripts/          verify, train_imdb, run_ablations, benchmark, baseline,
+                  gradient_norms, export_attention
+configs/          one YAML per experimental arm
+results/          one JSON per run — tables are generated from these
+```
+
+`functional.py` deliberately has no `nn.Module` dependency, so it ports
+directly to a NumPy backend for a from-scratch ML library.
+
+---
+
+## Task mapping
+
+| Task | Where |
+| --- | --- |
+| **T1** Single-head attention, shapes, heatmap | `modules.SingleHeadAttention`, `viz.plot_attention_heatmap` |
+| **T2** Multi-head, positional encoding, 2-layer encoder | `modules.MultiHeadAttention`, `PositionalEncoding`, `TransformerEncoder` |
+| **T3** PyTorch source analysis | `docs/task3_report.md`, plus `scripts/gradient_norms.py` for evidence |
+| **T4** Ablations: heads, PE, padding | `scripts/run_ablations.py`, `configs/` |
+| **T5** Benchmark vs native | `scripts/benchmark.py`, `attn/bench.py` |
+
+---
+
+## Expected results
+
+**IMDb accuracy.** A 2-layer, `d_model=128` model trained from random
+embeddings should reach **83–88%**.
+
+| Reading | Meaning |
+| --- | --- |
+| 83–88% | Expected band |
+| < 80% | Likely a bug: pad mask, pooling mask, `batch_first`, or truncation |
+| exactly 50% | Constant predictions |
+| > 89% | Check for test leakage |
+
+The TF-IDF baseline reaches roughly 88–90% and **will probably beat this
+model**. That is the correct outcome for a from-scratch 2-layer Transformer on
+25k reviews with no pretraining. Published reference points: 88.89% for bag of
+words (Maas et al. 2011), 91.22% for NBSVM bigrams (Wang & Manning 2012), 94%+
+for fine-tuned BERT.
+
+**Ablations.** At ~85% accuracy on 25,000 test examples the binomial standard
+error is about 0.23 points, so a 95% interval spans roughly **±0.44 points**.
+Differences smaller than that are noise. Expect the head-count and
+learned-vs-sinusoidal arms to land inside it; the padding arm is the one with a
+clearly visible effect.
+
+**Benchmark.** Parameter counts identical, accuracy indistinguishable, `custom`
+close to `torch_weights`, and `torch_fast` pulling away as sequence length
+grows. `custom` may run out of memory at `L=1024` where `torch_fast` does not —
+that is a result, not a failure. A small gap at `L=256` on a T4 is also correct:
+at short lengths GEMMs and Python overhead dominate, and FlashAttention is gated
+to newer architectures than the T4 (sm75) or P100 (sm60) anyway.
+
+---
+
+## Reproducibility
+
+Every run writes a JSON to `results/` carrying the config, the seed, the git
+SHA, the PyTorch and CUDA versions, the GPU name and compute capability, and
+the TF32 and cuDNN flags. Tables in the report are generated from those files,
+never typed by hand.
+
+For the benchmark specifically: run **every arm in one session on one device**.
+Mixing T4 and P100 numbers makes the table meaningless, and the saved metadata
+is what lets you prove you did not.
+
+---
+
+## Version sensitivity
+
+Claims about PyTorch internals — fast-path conditions, SDPA backend gating,
+fully-masked-row behaviour — have shifted across the 2.x line. Verify against
+your installed version rather than quoting documentation:
+
+```python
+import inspect, torch.nn.functional as F
+print(inspect.getsource(F.multi_head_attention_forward))
+```
+
+`scripts/benchmark.py` probes backend availability at runtime and records what
+it finds, so the saved results state which kernel actually ran.
+
+---
+
+## References
+
+Vaswani et al. (2017), *Attention Is All You Need* · Xiong et al. (2020), *On
+Layer Normalization in the Transformer Architecture* · Liu et al. (2020),
+*Understanding the Difficulty of Training Transformers* · Su et al. (2021),
+*RoFormer* · Press et al. (2022), *Train Short, Test Long (ALiBi)* · Michel,
+Levy & Neubig (2019), *Are Sixteen Heads Really Better than One?* · Voita et al.
+(2019), *Analyzing Multi-Head Self-Attention* · Bhojanapalli et al. (2020),
+*Low-Rank Bottleneck in Multi-head Attention Models* · Dao et al. (2022),
+*FlashAttention* · Jain & Wallace (2019), *Attention is not Explanation* ·
+Wiegreffe & Pinter (2019), *Attention is not not Explanation* · Abnar & Zuidema
+(2020), *Quantifying Attention Flow* · Maas et al. (2011), *Learning Word
+Vectors for Sentiment Analysis*.

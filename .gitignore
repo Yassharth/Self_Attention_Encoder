@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data and artifacts
+data/
+*.pt
+*.ckpt
+wandb/
+
+# Keep the directories, not their contents
+results/*.json
+figures/*.png
+!results/.gitkeep
+!figures/.gitkeep

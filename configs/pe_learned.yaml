@@ -1,0 +1,14 @@
+# Positional-encoding ablation. The "none" arm should barely hurt on sentiment
+# (largely order-insensitive) but fail completely on the synthetic reverse task.
+# That contrast is the real finding, not the IMDb delta.
+d_model: 128
+num_heads: 4
+num_layers: 2
+dropout: 0.1
+norm_first: true
+pos_encoding: learned
+max_len: 256
+batch_size: 32
+lr: 0.0003
+epochs: 4
+tag: pe_learned

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention Mechanics</title>
+<style>
+  :root {
+    --bg: #f8f7f3; --surface: #ffffff; --ink: #14181f; --quiet: #4f5661;
+    --line: #dedcd4; --accent: #c0531f; --blue: #2b5f86;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14181f; --surface: #1c222c; --ink: #f8f7f3; --quiet: #aeb6c2;
+      --line: #333b48; --accent: #e08a4e; --blue: #6ba3cc;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14181f; --surface: #1c222c; --ink: #f8f7f3; --quiet: #aeb6c2;
+    --line: #333b48; --accent: #e08a4e; --blue: #6ba3cc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    padding: 0 16px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 0 96px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 32px; }
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin: 0 0 10px;
+  }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 42px); line-height: 1.1; font-weight: 600; }
+  .sub { margin: 0; color: var(--quiet); font-size: 17px; max-width: 70ch; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px; margin-bottom: 24px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--quiet);
+  }
+  select, button {
+    font: inherit; font-size: 14px; padding: 7px 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  #grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+  .card h3 span { color: var(--quiet); font-weight: 400; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .meta { margin: 20px 0; color: var(--quiet); font-size: 14px; }
+  .meta b { color: var(--ink); }
+  .note {
+    margin-top: 36px; padding: 18px; border-left: 3px solid var(--blue);
+    background: var(--surface); border-radius: 0 10px 10px 0;
+    color: var(--quiet); font-size: 14px; line-height: 1.6;
+  }
+  .note strong { color: var(--ink); }
+  #empty { padding: 36px; text-align: center; color: var(--quiet); }
+  code {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px;
+    background: var(--bg); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line);
+  }
+  .tooltip {
+    position: fixed; pointer-events: none; opacity: 0; transition: opacity .12s;
+    background: var(--ink); color: var(--bg); padding: 5px 9px; border-radius: 6px;
+    font-size: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Principles of Machine Intelligence &middot; Project 3</p>
+    <h1>Attention Mechanics</h1>
+    <p class="sub">
+      Per-head attention maps from a two-layer encoder built from scratch in pure
+      PyTorch tensor operations. Rows are queries, columns are keys; brighter
+      means more attention mass.
+    </p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="review">Review</label>
+      <select id="review"></select>
+    </div>
+    <div class="field">
+      <label for="layer">Layer</label>
+      <select id="layer"></select>
+    </div>
+    <div class="field">
+      <label for="scale">Colour scale</label>
+      <select id="scale">
+        <option value="shared">Shared across heads</option>
+        <option value="per-head">Per head</option>
+      </select>
+    </div>
+    <button id="theme" type="button">Toggle theme</button>
+  </div>
+
+  <div class="meta" id="meta"></div>
+  <div id="grid"></div>
+  <div id="empty" hidden>
+    <p>No attention data found.</p>
+    <p>Generate it with <code>python scripts/export_attention.py</code>, which
+       writes <code>docs/data/attention.json</code>.</p>
+  </div>
+
+  <div class="note">
+    <strong>How to read these.</strong> A heatmap shows what the computation did,
+    not why the model predicted what it did. Whether attention weights constitute
+    an explanation is contested &mdash; see Jain &amp; Wallace (2019),
+    <em>Attention is not Explanation</em>, and the reply by Wiegreffe &amp; Pinter
+    (2019), <em>Attention is not not Explanation</em>. Watch for attention sinks:
+    heads that dump most of their mass on the first token or on punctuation.
+    Head averaging hides exactly the per-head specialisation that makes these
+    interesting, which is why every head is drawn separately here.
+  </div>
+</div>
+
+<div class="tooltip" id="tip"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { data: null, review: 0, layer: 0, scale: "shared" };
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = getComputedStyle(root).getPropertyValue("--bg").trim() === "#14181f";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    render();
+  });
+
+  // Perceptually ordered ramp. Light-to-dark works in both themes because the
+  // cells carry their own background.
+  function colour(t) {
+    const stops = [
+      [68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37],
+    ];
+    const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(x));
+    const f = x - i;
+    const c = stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  }
+
+  function drawHead(canvas, matrix, tokens, vmax) {
+    const n = matrix.length;
+    const cell = Math.max(4, Math.min(14, Math.floor(420 / Math.max(n, 1))));
+    const pad = 4;
+    const size = n * cell + pad * 2;
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.aspectRatio = "1 / 1";
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        ctx.fillStyle = colour(vmax > 0 ? matrix[r][c] / vmax : 0);
+        ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+      }
+    }
+
+    canvas._info = { n, cell, pad, matrix, tokens };
+  }
+
+  const tip = $("tip");
+  function attachTooltip(canvas) {
+    canvas.addEventListener("mousemove", (ev) => {
+      const info = canvas._info;
+      if (!info) return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = rect.width / (info.n * info.cell + info.pad * 2);
+      const c = Math.floor((ev.clientX - rect.left) / scale / info.cell - info.pad / info.cell);
+      const r = Math.floor((ev.clientY - rect.top) / scale / info.cell - info.pad / info.cell);
+      if (r < 0 || c < 0 || r >= info.n || c >= info.n) { tip.style.opacity = 0; return; }
+      const q = info.tokens[r] || "?", k = info.tokens[c] || "?";
+      tip.textContent = `${q} → ${k}  ${info.matrix[r][c].toFixed(3)}`;
+      tip.style.left = (ev.clientX + 12) + "px";
+      tip.style.top = (ev.clientY + 12) + "px";
+      tip.style.opacity = 1;
+    });
+    canvas.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+  }
+
+  function entropy(matrix) {
+    let total = 0;
+    for (const row of matrix) {
+      let h = 0;
+      for (const p of row) if (p > 1e-12) h -= p * Math.log(p);
+      total += h;
+    }
+    return total / Math.max(1, matrix.length);
+  }
+
+  function render() {
+    const data = state.data;
+    if (!data) return;
+    const review = data.reviews[state.review];
+    const layer = review.layers[state.layer];
+
+    const correct = review.predicted === review.label;
+    $("meta").innerHTML =
+      `<b>${review.tokens.length}</b> tokens &middot; true label ` +
+      `<b>${review.label === 1 ? "positive" : "negative"}</b> &middot; predicted ` +
+      `<b>${review.predicted === 1 ? "positive" : "negative"}</b> ` +
+      `(confidence ${review.confidence}) &middot; ` +
+      `<b style="color:${correct ? "var(--blue)" : "var(--accent)"}">` +
+      `${correct ? "correct" : "incorrect"}</b>`;
+
+    let vmax = 0;
+    for (const head of layer.heads) for (const row of head) for (const v of row) {
+      if (v > vmax) vmax = v;
+    }
+
+    const grid = $("grid");
+    grid.innerHTML = "";
+    layer.heads.forEach((head, h) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const title = document.createElement("h3");
+      title.innerHTML = `Head ${h} <span>&middot; entropy ${entropy(head).toFixed(2)}</span>`;
+      const canvas = document.createElement("canvas");
+      card.append(title, canvas);
+      grid.append(card);
+
+      let headMax = vmax;
+      if (state.scale === "per-head") {
+        headMax = 0;
+        for (const row of head) for (const v of row) if (v > headMax) headMax = v;
+      }
+      drawHead(canvas, head, review.tokens, headMax);
+      attachTooltip(canvas);
+    });
+  }
+
+  fetch("data/attention.json")
+    .then((r) => { if (!r.ok) throw new Error("missing"); return r.json(); })
+    .then((data) => {
+      state.data = data;
+
+      const reviewSel = $("review");
+      data.reviews.forEach((rv, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${i + 1}. ${rv.tokens.slice(0, 6).join(" ")}…`;
+        reviewSel.append(opt);
+      });
+
+      const layerSel = $("layer");
+      data.reviews[0].layers.forEach((_, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `Layer ${i}`;
+        layerSel.append(opt);
+      });
+
+      reviewSel.addEventListener("change", (e) => {
+        state.review = +e.target.value; render();
+      });
+      layerSel.addEventListener("change", (e) => {
+        state.layer = +e.target.value; render();
+      });
+      $("scale").addEventListener("change", (e) => {
+        state.scale = e.target.value; render();
+      });
+
+      render();
+    })
+    .catch(() => {
+      $("empty").hidden = false;
+      $("grid").hidden = true;
+      document.querySelector(".controls").hidden = true;
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Pin these. Colab and Kaggle images change their installed PyTorch without
+# notice, and the attention fast-path rules differ between 2.x releases.
+torch>=2.1
+numpy>=1.24
+datasets>=2.14        # IMDb. torchtext is archived and is not an option.
+matplotlib>=3.7
+pyyaml>=6.0
+scikit-learn>=1.3     # TF-IDF + logistic regression baseline
+pytest>=7.4
+torchinfo>=1.8        # the "block summary" deliverable for Task 2
+tqdm>=4.66
