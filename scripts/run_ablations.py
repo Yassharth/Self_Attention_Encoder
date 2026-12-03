@@ -125,8 +125,15 @@ def main() -> int:
                       flush=True)
 
             arm_results[label] = accuracies
-            mean, std = float(np.mean(accuracies)), float(np.std(accuracies, ddof=1))
-            print(f"  {label}: {mean:.4f} +/- {std:.4f}  (n={len(accuracies)})")
+            mean = float(np.mean(accuracies))
+            if len(accuracies) > 1:
+                std = float(np.std(accuracies, ddof=1))
+                print(f"  {label}: {mean:.4f} +/- {std:.4f}  (n={len(accuracies)})")
+            else:
+                # A single seed has no sample standard deviation. Say so rather
+                # than printing nan -- and treat the number as provisional.
+                print(f"  {label}: {mean:.4f}  (n=1, no spread -- rerun with "
+                      f"--seeds 5 before reporting)")
 
         all_results[arm] = arm_results
         _report_arm(arm, arm_results, n_test)
