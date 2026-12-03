@@ -1,7 +1,7 @@
 # Common commands. Run `make help` for the list.
 PY := python3
 
-.PHONY: help verify test baseline train ablations bench hist synthetic gradnorms clean
+.PHONY: help verify verify-torch test baseline train ablations bench hist synthetic gradnorms queue clean
 
 help:
 	@echo "verify     the Phase 4 gate: equivalence + tests + synthetic oracle"
@@ -13,6 +13,8 @@ help:
 	@echo "ablations  Task 4 grid, 5 seeds per arm"
 	@echo "bench      Task 5 benchmark (needs a GPU for VRAM numbers)"
 	@echo "gradnorms  Pre-LN vs Post-LN gradient norms at init"
+	@echo "verify-torch  check the Task 3 claims against your installed PyTorch"
+	@echo "queue      wait for the GPU, then run Tasks 4 and 5 unattended"
 
 verify:
 	$(PY) scripts/verify.py
@@ -40,6 +42,13 @@ bench:
 
 gradnorms:
 	$(PY) scripts/gradient_norms.py --layers 12
+
+verify-torch:
+	$(PY) scripts/verify_pytorch_claims.py
+
+# Override CSV= to point at a local IMDb file, PID= to wait on a process.
+queue:
+	$(PY) scripts/gpu_queue.py $(if $(CSV),--csv $(CSV),) $(if $(PID),--wait-pid $(PID),)
 
 clean:
 	find . -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true

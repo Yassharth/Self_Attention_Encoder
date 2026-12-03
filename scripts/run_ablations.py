@@ -54,6 +54,10 @@ def main() -> int:
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--device", default=None)
     p.add_argument("--cache-dir", default=None)
+    p.add_argument("--csv", default=None,
+                   help="load IMDb from a local CSV instead of Hugging Face")
+    p.add_argument("--resume", action="store_true",
+                   help="skip (arm, seed) runs whose results JSON already exists")
     args = p.parse_args()
 
     arm_names = list(ARMS) if "all" in args.arms else args.arms
@@ -63,11 +67,21 @@ def main() -> int:
     # same examples in the same order -- one less thing that could differ.
     base = load_config(str(ROOT / "configs" / "base.yaml"))
     print("building data pipeline (shared across all arms)...")
-    train_loader, val_loader, test_loader, vocab, stats = make_imdb_loaders(
-        vocab_size=base.vocab_size, min_freq=base.min_freq, max_len=base.max_len,
-        batch_size=base.batch_size, truncation=base.truncation, seed=0,
-        num_workers=base.num_workers, cache_dir=args.cache_dir,
-    )
+    if args.csv:
+        from attn.imdb_csv import make_imdb_csv_loaders
+
+        train_loader, val_loader, test_loader, vocab, stats = make_imdb_csv_loaders(
+            args.csv, vocab_size=base.vocab_size, min_freq=base.min_freq,
+            max_len=base.max_len, batch_size=base.batch_size,
+            truncation=base.truncation, seed=0, num_workers=base.num_workers,
+        )
+        print(f"  {stats['note']}")
+    else:
+        train_loader, val_loader, test_loader, vocab, stats = make_imdb_loaders(
+            vocab_size=base.vocab_size, min_freq=base.min_freq, max_len=base.max_len,
+            batch_size=base.batch_size, truncation=base.truncation, seed=0,
+            num_workers=base.num_workers, cache_dir=args.cache_dir,
+        )
     n_test = stats["test_size"]
     print(f"  vocab {len(vocab):,}, test set {n_test:,}\n")
 
@@ -83,16 +97,32 @@ def main() -> int:
             accuracies: List[float] = []
 
             for seed in range(args.seeds):
+                save_name = f"ablation_{label}_seed{seed}"
+                done = ROOT / "results" / f"{save_name}.json"
+
+                # Resume: an overnight queue that dies at run 37 of 50 should
+                # not restart from zero.
+                if args.resume and done.exists():
+                    try:
+                        with open(done) as fh:
+                            acc = json.load(fh)["test_acc"]
+                        accuracies.append(acc)
+                        print(f"  {label}  seed {seed}  test_acc {acc:.4f}  (cached)")
+                        continue
+                    except (KeyError, json.JSONDecodeError):
+                        print(f"  {label}  seed {seed}  cached file unreadable, rerunning")
+
                 cfg = load_config(str(cfg_path), seed=seed, epochs=args.epochs)
-                print(f"\n  {label}  seed {seed}")
+                print(f"\n  {label}  seed {seed}", flush=True)
                 result = train_classifier(
                     cfg, train_loader, val_loader, test_loader,
                     vocab_size=len(vocab), device=device, verbose=False,
-                    save_name=f"ablation_{label}_seed{seed}",
+                    save_name=save_name,
                 )
                 acc = result["test_acc"]
                 accuracies.append(acc)
-                print(f"    test_acc {acc:.4f}  params {result['num_parameters']:,}")
+                print(f"    test_acc {acc:.4f}  params {result['num_parameters']:,}",
+                      flush=True)
 
             arm_results[label] = accuracies
             mean, std = float(np.mean(accuracies)), float(np.std(accuracies, ddof=1))

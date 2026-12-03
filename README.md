@@ -51,6 +51,43 @@ python scripts/run_ablations.py --arms padding heads pe --seeds 5
 python scripts/benchmark.py --seq-lens 128 256 512 1024
 ```
 
+### Queueing Tasks 4 and 5 behind another GPU job
+
+Both result-producing tasks need the GPU. If it is busy, start the queue now
+and walk away — it waits, then runs both unattended:
+
+```bash
+# wait for whatever holds the GPU, then run everything
+python scripts/gpu_queue.py --csv data/IMDB-Dataset.csv
+
+# more reliable if you know the PID holding the GPU
+python scripts/gpu_queue.py --csv data/IMDB-Dataset.csv --wait-pid 12345
+```
+
+It polls free GPU memory and requires it to *stay* free for 3 minutes before
+starting, because memory dips between epochs and at checkpoints — a single
+sample would happily start a second job on top of a running one. `--wait-pid`
+avoids the guesswork entirely.
+
+Everything is resumable: each ablation cell writes its own JSON and `--resume`
+(on by default) skips completed ones, so an interrupted overnight run picks up
+where it stopped. Output is tee'd to `results/queue_<timestamp>.log`.
+
+### Verifying the Task 3 claims on your own machine
+
+The report makes statements about PyTorch internals that have changed across
+the 2.x line. Rather than quoting documentation, verify them:
+
+```bash
+python scripts/verify_pytorch_claims.py            # human-readable
+python scripts/verify_pytorch_claims.py --markdown # table for the report
+```
+
+Twenty checks, each proved by construction or by catching the failure it
+predicts. **20/20 pass on PyTorch 2.15.0.** Run it again on the GPU machine —
+section 5 (SDPA backend availability) is hardware-dependent and cannot be
+measured on CPU.
+
 ### Measured results
 
 Run on PyTorch 2.15.0, CPU, 2 cores, 3 epochs, 15.7 min, seed 0. **Local CSV
