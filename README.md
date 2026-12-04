@@ -11,6 +11,39 @@ No high-level attention wrappers appear anywhere in the custom path — only
 
 ---
 
+## Course deliverables
+
+Every document the course brief asks for, and where it lives.
+
+| Deliverable | Where |
+| --- | --- |
+| **Course brief** — the requirements being graded | [`docs/course_brief.md`](docs/course_brief.md) |
+| **Report** | [`docs/final_report.md`](docs/final_report.md) · Task 3: [`docs/task3_report.md`](docs/task3_report.md) · Task 5: [`docs/benchmark_report.md`](docs/benchmark_report.md) |
+| **Codebase on GitHub** | this repository |
+| **github.io demo page** | [`docs/index.html`](docs/index.html) — per-head attention maps, served from `docs/` |
+| **Visualizations** | [`figures/`](figures/) — architecture diagram, loss curve, attention heatmaps |
+| **Presentations** | the review decks, below |
+| **Action plan** | [`docs/action_plan.md`](docs/action_plan.md) — the phased plan and its gates |
+
+Requirement-by-requirement status, including what still needs a CUDA device, is
+in [`docs/course_brief.md` §6](docs/course_brief.md#6-requirement--deliverable-traceability).
+
+### Presentations
+
+The review decks are live documents rather than files here (links open for the
+repository owner):
+
+| Review | Covers | Link |
+| --- | --- | --- |
+| **Review 1** | Problem, literature, dataset, formulation | <https://claude.ai/artifact/R43aVp5CpGNsJBAe8Da9aJ> |
+| **Review 2** | Tasks 1–3 with the verified implementation | <https://claude.ai/artifact/H9nW5eNsXVVoVPz5u6aXWb> |
+| **Review 3** | Tasks 4 and 5 | pending the GPU run |
+
+Each deck exports to PDF or PowerPoint from its own menu, which is the route to
+a printed copy or a file committed here.
+
+---
+
 ## The claim this repository makes
 
 Most write-ups of this project conclude that PyTorch is faster because it is
@@ -254,6 +287,10 @@ directly to a NumPy backend for a from-scratch ML library.
 | **T3** PyTorch source analysis | `docs/task3_report.md`, plus `scripts/gradient_norms.py` for evidence |
 | **T4** Ablations: heads, PE, padding | `scripts/run_ablations.py`, `configs/` |
 | **T5** Benchmark vs native | `scripts/benchmark.py`, `attn/bench.py` |
+
+The full version of this table — every individual requirement in the brief, the
+file that answers it, and its current status — is in
+[`docs/course_brief.md` §6](docs/course_brief.md#6-requirement--deliverable-traceability).
 
 ---
 
