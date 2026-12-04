@@ -6,14 +6,22 @@ venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Data and artifacts
-data/
+# Downloaded corpora stay out of the repo (the IMDb CSV is ~66 MB)
+/data/
 *.pt
 *.ckpt
 wandb/
 
-# Keep the directories, not their contents
+# Run outputs are regenerated, not tracked
 results/*.json
-figures/*.png
+results/*.log
+results/*.pt
 !results/.gitkeep
-!figures/.gitkeep
+
+# Figures ARE deliverables ("visualizations" in the course brief), so they
+# are tracked. The demo page's data file is a deliverable too.
+!figures/*.png
+!figures/*.svg
+
+# The demo page's attention data is a deliverable
+!docs/data/attention.json

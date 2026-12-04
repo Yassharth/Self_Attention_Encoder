@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 944" width="1000" height="944" role="img" aria-label="Mini-Transformer encoder architecture">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4F5661"/></marker></defs>
+<rect width="1000" height="944" fill="#FBFBF8"/>
+<text x="40" y="46" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="24" font-weight="600" fill="#14181F" text-anchor="start">Mini-Transformer Encoder</text>
+<text x="40" y="70" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#4F5661" text-anchor="start">d_model 128 · 4 heads (d_k 32) · 2 layers · FFN 512 · 3,597,058 parameters</text>
+<rect x="140.0" y="104" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="127" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">Token ids</text>
+<text x="290" y="144" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256)</text>
+<text x="456.0" y="134" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#4F5661" text-anchor="start">right-padded, pad id 0</text>
+<line x1="290" y1="156" x2="290" y2="182" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="140.0" y="182" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="205" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">Embedding</text>
+<text x="290" y="222" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256, 128)</text>
+<text x="456.0" y="212" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#4F5661" text-anchor="start">vocab 25,000 × 128</text>
+<line x1="290" y1="234" x2="290" y2="260" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="140.0" y="260" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="283" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">+ Positional encoding</text>
+<text x="290" y="300" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256, 128)</text>
+<text x="456.0" y="290" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#4F5661" text-anchor="start">sinusoidal (buffer) | learned | none</text>
+<line x1="290" y1="312" x2="290" y2="338" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="98.0" y="338" width="384" height="334" rx="12" fill="#ECEAE3" stroke="#2B5F86" stroke-width="1.5"/>
+<text x="114.0" y="364" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="15" font-weight="600" fill="#2B5F86" text-anchor="start">Encoder block  × 2</text>
+<text x="466.0" y="364" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2B5F86" text-anchor="end">pre-norm</text>
+<rect x="161.0" y="382" width="258" height="44" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="401" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14181F" text-anchor="middle">LayerNorm</text>
+<text x="290" y="416" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256, 128)</text>
+<rect x="161.0" y="444" width="258" height="44" rx="8" fill="#FFFFFF" stroke="#C0531F" stroke-width="1.5"/>
+<text x="290" y="463" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14181F" text-anchor="middle">Multi-Head Self-Attention</text>
+<text x="290" y="478" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 4, 256, 256) scores</text>
+<rect x="161.0" y="506" width="258" height="44" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="525" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14181F" text-anchor="middle">LayerNorm</text>
+<text x="290" y="540" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256, 128)</text>
+<rect x="161.0" y="568" width="258" height="44" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="587" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14181F" text-anchor="middle">Feed-forward + GELU</text>
+<text x="290" y="602" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#4F5661" text-anchor="middle">128 → 512 → 128</text>
+<path d="M161.0 388 H139.0 V488 H161.0" fill="none" stroke="#C0531F" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<text x="133.0" y="435.0" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#C0531F" text-anchor="end">residual</text>
+<path d="M161.0 512 H139.0 V612 H161.0" fill="none" stroke="#C0531F" stroke-width="1.25" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<text x="133.0" y="559.0" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#C0531F" text-anchor="end">residual</text>
+<line x1="290" y1="672" x2="290" y2="698" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="140.0" y="698" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="721" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">Final LayerNorm</text>
+<text x="290" y="738" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 256, 128)</text>
+<text x="456.0" y="728" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#4F5661" text-anchor="start">pre-norm only</text>
+<line x1="290" y1="750" x2="290" y2="776" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="140.0" y="776" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="290" y="799" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">Masked mean pool</text>
+<text x="290" y="816" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">(N, 128)</text>
+<text x="456.0" y="806" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#4F5661" text-anchor="start">sum(h·m) / sum(m) — not a plain mean</text>
+<line x1="290" y1="828" x2="290" y2="854" stroke="#4F5661" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="140.0" y="854" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#2B5F86" stroke-width="1.5"/>
+<text x="290" y="877" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#14181F" text-anchor="middle">Linear classifier</text>
+<text x="290" y="894" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="11" font-weight="400" fill="#4F5661" text-anchor="middle">128 → 2</text>
+<rect x="660" y="104" width="300" height="420" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="680" y="134" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#14181F" text-anchor="start">Inside attention: the reshape chain</text>
+<text x="680" y="154" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11" font-weight="400" fill="#4F5661" text-anchor="start">no Python loop over heads</text>
+<text x="680" y="180" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">x</text>
+<text x="940" y="180" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 128)</text>
+<text x="680" y="198" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">.view(N, L, H, d_k)</text>
+<text x="940" y="198" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 4, 32)</text>
+<text x="680" y="212" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">metadata</text>
+<text x="680" y="230" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">.transpose(1, 2)</text>
+<text x="940" y="230" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 4, 256, 32)</text>
+<text x="680" y="244" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">stride swap</text>
+<text x="680" y="262" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">Q @ K.T / sqrt(d_k)</text>
+<text x="940" y="262" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 4, 256, 256)</text>
+<text x="680" y="276" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">batched GEMM</text>
+<text x="680" y="294" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">softmax(-1) @ V</text>
+<text x="940" y="294" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 4, 256, 32)</text>
+<text x="680" y="308" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">batched GEMM</text>
+<text x="680" y="326" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">.transpose(1,2)</text>
+<text x="940" y="326" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 4, 32)</text>
+<text x="680" y="340" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">non-contiguous</text>
+<text x="680" y="358" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#C0531F" text-anchor="start">.contiguous()</text>
+<text x="940" y="358" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 4, 32)</text>
+<text x="680" y="372" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#C0531F" text-anchor="start">THE ONE COPY</text>
+<text x="680" y="390" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">.view(N, L, E)</text>
+<text x="940" y="390" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 128)</text>
+<text x="680" y="404" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">metadata</text>
+<text x="680" y="422" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10.5" font-weight="400" fill="#14181F" text-anchor="start">out_proj</text>
+<text x="940" y="422" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">(N, 256, 128)</text>
+<text x="680" y="436" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9.5" font-weight="400" fill="#4F5661" text-anchor="start">one GEMM</text>
+<rect x="660" y="548" width="300" height="160" rx="8" fill="#FFFFFF" stroke="#DEDCD4" stroke-width="1.25"/>
+<text x="680" y="576" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#14181F" text-anchor="start">Parameter budget</text>
+<text x="680" y="602" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11" font-weight="400" fill="#14181F" text-anchor="start">Embedding</text>
+<text x="940" y="602" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end"> 3,200,000  89.0%</text>
+<rect x="680" y="608" width="231.3" height="4" rx="2" fill="#2B5F86"/>
+<text x="680" y="629" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11" font-weight="400" fill="#14181F" text-anchor="start">Attention × 2</text>
+<text x="940" y="629" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">   132,096   3.7%</text>
+<rect x="680" y="635" width="9.5" height="4" rx="2" fill="#C0531F"/>
+<text x="680" y="656" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11" font-weight="400" fill="#14181F" text-anchor="start">Feed-forward × 2</text>
+<text x="940" y="656" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">   263,424   7.3%</text>
+<rect x="680" y="662" width="19.0" height="4" rx="2" fill="#C0531F"/>
+<text x="680" y="683" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="11" font-weight="400" fill="#14181F" text-anchor="start">Classifier + norms</text>
+<text x="940" y="683" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="10" font-weight="400" fill="#4F5661" text-anchor="end">     1,538   0.0%</text>
+<rect x="680" y="689" width="0.1" height="4" rx="2" fill="#C0531F"/>
+<text x="680" y="696" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="10" font-weight="400" fill="#4F5661" text-anchor="start">Attention is 3.7% of the model; the embedding dominates.</text>
+</svg>

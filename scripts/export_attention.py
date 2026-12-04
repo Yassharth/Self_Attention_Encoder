@@ -42,6 +42,8 @@ def main() -> int:
     p.add_argument("--max-tokens", type=int, default=40)
     p.add_argument("--out", default=str(ROOT / "docs" / "data" / "attention.json"))
     p.add_argument("--cache-dir", default=None)
+    p.add_argument("--csv", default=None,
+                   help="local IMDb CSV, for environments without Hugging Face")
     p.add_argument("--device", default=None)
     args = p.parse_args()
 
@@ -64,9 +66,19 @@ def main() -> int:
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
 
-    ds = load_imdb(cache_dir=args.cache_dir)
-    texts = ds["test"]["text"][: args.num_reviews * 3]
-    labels = ds["test"]["label"][: args.num_reviews * 3]
+    if args.csv:
+        from attn.imdb_csv import load_imdb_csv
+
+        all_texts, all_labels, _ = load_imdb_csv(args.csv)
+        # Take from the tail: the split in make_imdb_csv_loaders draws the test
+        # set by a seeded shuffle, so no slice is exactly "held out" here. These
+        # are for display, not for measuring anything.
+        texts = all_texts[-args.num_reviews * 3:]
+        labels = all_labels[-args.num_reviews * 3:]
+    else:
+        ds = load_imdb(cache_dir=args.cache_dir)
+        texts = ds["test"]["text"][: args.num_reviews * 3]
+        labels = ds["test"]["label"][: args.num_reviews * 3]
 
     # Prefer short reviews: a 40-token excerpt of a 600-token review is a
     # misleading picture of what the model saw.
