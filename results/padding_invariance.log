@@ -1,0 +1,16 @@
+building data pipeline...
+  test reviews: 25,000; shorter than 256 tokens (so padded in the padded condition): 71.9%
+
+A: mask + masked mean: training seed 0...
+  standard 0.8774  unpadded 0.8774  padded 0.8774  flips 0.00%  max|dlogit| 1.43e-06  pad attention 0.0000
+
+B: no mask + masked mean: training seed 0...
+  standard 0.8813  unpadded 0.8799  padded 0.8813  flips 1.52%  max|dlogit| 3.98e+00  pad attention 0.1558
+
+C: mask + plain mean: training seed 0...
+  standard 0.8771  unpadded 0.8742  padded 0.8771  flips 1.65%  max|dlogit| 2.04e+00  pad attention 0.0000
+
+D: no mask + plain mean: training seed 0...
+  standard 0.8770  unpadded 0.8740  padded 0.8770  flips 2.31%  max|dlogit| 4.44e+00  pad attention 0.1222
+
+wrote D:\repos\Self_Attention_Encoder\results\padding_invariance.json

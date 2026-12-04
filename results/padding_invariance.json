@@ -1,0 +1,63 @@
+{
+  "rows": {
+    "pad_both": {
+      "arm": "A: mask + masked mean",
+      "test_acc_standard_batches": 0.87744,
+      "test_acc_unpadded": 0.8774399757385254,
+      "test_acc_padded_to_max_len": 0.8774399757385254,
+      "prediction_flip_rate": 0.0,
+      "prediction_flip_rate_among_padded_reviews": 0.0,
+      "max_abs_logit_diff": 1.430511474609375e-06,
+      "median_abs_logit_diff_padded_reviews": 2.384185791015625e-07,
+      "attention_mass_on_pad_keys": 0.0
+    },
+    "pad_nomask": {
+      "arm": "B: no mask + masked mean",
+      "test_acc_standard_batches": 0.88132,
+      "test_acc_unpadded": 0.8798800110816956,
+      "test_acc_padded_to_max_len": 0.8813199996948242,
+      "prediction_flip_rate": 0.015200000256299973,
+      "prediction_flip_rate_among_padded_reviews": 0.02113812044262886,
+      "max_abs_logit_diff": 3.9846277236938477,
+      "median_abs_logit_diff_padded_reviews": 0.3250861167907715,
+      "attention_mass_on_pad_keys": 0.15581087954342365
+    },
+    "pad_nopool": {
+      "arm": "C: mask + plain mean",
+      "test_acc_standard_batches": 0.87708,
+      "test_acc_unpadded": 0.8741599917411804,
+      "test_acc_padded_to_max_len": 0.8770800232887268,
+      "prediction_flip_rate": 0.016519999131560326,
+      "prediction_flip_rate_among_padded_reviews": 0.0229738000780344,
+      "max_abs_logit_diff": 2.0413639545440674,
+      "median_abs_logit_diff_padded_reviews": 0.212843656539917,
+      "attention_mass_on_pad_keys": 0.0
+    },
+    "pad_neither": {
+      "arm": "D: no mask + plain mean",
+      "test_acc_standard_batches": 0.87696,
+      "test_acc_unpadded": 0.873960018157959,
+      "test_acc_padded_to_max_len": 0.8769599795341492,
+      "prediction_flip_rate": 0.023080000653862953,
+      "prediction_flip_rate_among_padded_reviews": 0.03209656849503517,
+      "max_abs_logit_diff": 4.442577362060547,
+      "median_abs_logit_diff_padded_reviews": 0.37571001052856445,
+      "attention_mass_on_pad_keys": 0.12219154834747314
+    }
+  },
+  "seed": 0,
+  "epochs": 3,
+  "test_size": 25000,
+  "fraction_shorter_than_max_len": 0.71908,
+  "max_len": 256,
+  "metadata": {
+    "torch_version": "2.15.0+cu132",
+    "cuda_version": "13.2",
+    "git_sha": "2108b09",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070",
+    "compute_capability": "sm89",
+    "tf32_matmul": false,
+    "cudnn_benchmark": false
+  }
+}

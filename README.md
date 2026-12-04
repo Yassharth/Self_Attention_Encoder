@@ -21,7 +21,7 @@ Every document the course brief asks for, and where it lives.
 | **Report** | [`docs/final_report.md`](docs/final_report.md) · Task 3: [`docs/task3_report.md`](docs/task3_report.md) · Task 5: [`docs/benchmark_report.md`](docs/benchmark_report.md) |
 | **Codebase on GitHub** | this repository |
 | **github.io demo page** | [`docs/index.html`](docs/index.html) — per-head attention maps, served from `docs/` |
-| **Visualizations** | [`figures/`](figures/) — architecture diagram, loss curve, attention heatmaps |
+| **Visualizations** | [`figures/`](figures/) — architecture diagram, loss curves, attention heatmaps, ablation plots, memory/time scaling |
 | **Presentations** | the review decks, below |
 | **Action plan** | [`docs/action_plan.md`](docs/action_plan.md) — the phased plan and its gates |
 
@@ -77,12 +77,21 @@ python scripts/baseline.py
 # 3. Train on IMDb
 python scripts/train_imdb.py --config configs/base.yaml --save-figures
 
-# 4. Ablations (Task 4) — 5 seeds per arm
-python scripts/run_ablations.py --arms padding heads pe --seeds 5
+# 4. Ablations (Task 4), plus Task 5's accuracy arm — 5 seeds per arm
+python scripts/run_ablations.py --arms padding heads pe impl --seeds 5 --epochs 3 --resume
 
 # 5. Benchmark (Task 5) — run on a GPU, all arms in one session
-python scripts/benchmark.py --seq-lens 128 256 512 1024
+python scripts/benchmark.py --seq-lens 128 256 512 1024 --iters 100
+
+# 6. Evidence the reports cite, then every table and figure from the JSON
+python scripts/probe_kernels.py        # which attention kernel each arm launched
+python scripts/padding_invariance.py   # do predictions depend on batch padding?
+python scripts/summarize_results.py    # -> results/summary.md, figures/
 ```
+
+Works on Linux, macOS and Windows. (On Windows, DataLoader workers are
+spawned rather than forked; that used to crash every training script, and
+`tests/test_data.py` now guards it.)
 
 ### Queueing Tasks 4 and 5 behind another GPU job
 
@@ -116,12 +125,37 @@ python scripts/verify_pytorch_claims.py            # human-readable
 python scripts/verify_pytorch_claims.py --markdown # table for the report
 ```
 
-Twenty checks, each proved by construction or by catching the failure it
-predicts. **20/20 pass on PyTorch 2.15.0.** Run it again on the GPU machine —
-section 5 (SDPA backend availability) is hardware-dependent and cannot be
-measured on CPU.
+Each check is proved by construction or by catching the failure it predicts.
+**20/20 pass on PyTorch 2.15.0 on CPU; 22/22 on an RTX 4070**, where section 5
+(SDPA backend availability) expands to one check per backend.
 
-### Measured results
+### Measured results — Tasks 4 and 5 (official split, GPU)
+
+NVIDIA GeForce RTX 4070, PyTorch 2.15.0+cu132, official Hugging Face split
+(25,000 test reviews), 3 epochs, **5 paired seeds per arm**. Full write-up in
+[`docs/final_report.md`](docs/final_report.md) §4.4–6 and
+[`docs/benchmark_report.md`](docs/benchmark_report.md); every number is
+generated from `results/*.json` into [`results/summary.md`](results/summary.md).
+
+| Result | Measured |
+| --- | --- |
+| From-scratch encoder, test accuracy | **87.76 ± 0.08%** (TF-IDF unigram 88.78%, bigram 90.46%) |
+| Same model on `nn.MultiheadAttention` (`need_weights` True / False) | 87.67 ± 0.09% / 87.68 ± 0.05% — indistinguishable |
+| Heads 2 / 4 / 8 at `d_model` 128 | 87.82 / 87.76 / 87.83% — no detectable effect |
+| Positional encoding: none vs sinusoidal | **−0.39 points**, 95% CI [−0.48, −0.29], lower on all 5 seeds |
+| Padding mask / masked pooling removed | no accuracy effect — but **1.5–2.3% of predictions flip** with batch padding, vs 0 with both |
+| Training step at L=1024, fp32: custom → fused | 109.7 → 51.9 ms (**2.1×**), 3,767 → 765 MiB (**0.20×**) |
+| Same, fp16 autocast | 79.8 → 19.7 ms (**4.0×**), 3,256 → 485 MiB (**0.15×**) |
+| Peak-memory growth in L (log–log slope, L=512→1024) | custom **1.81** (quadratic), fused **0.92** (linear) |
+
+Two findings went against the plan. First, the library is 1.4–1.55× faster
+than the custom module even at equal algorithm (`need_weights=True`). Profiling
+puts that on three elementwise passes over the L×L matrix, not the fused QKV
+projection. Second, FlashAttention, though available on this GPU, never ran:
+the padding mask rules it out, so every fused row is the memory-efficient
+kernel.
+
+### Measured results — first Task 2 run (CSV split, CPU)
 
 Run on PyTorch 2.15.0, CPU, 2 cores, 3 epochs, 15.7 min, seed 0. **Local CSV
 split — see the caveats below.**
@@ -145,8 +179,11 @@ train and test contain disjoint *movies*. Adjusted for that, the encoder lands
 at roughly 88.1% — inside the predicted band — and sits **1.6 points behind** the
 classical baseline, exactly as expected for two layers with no pretraining.
 
-The transferable result is the **gap between the model and a baseline on the
-same split**, not the absolute figure.
+The official-split run above tested this. The +0.8 estimate held for the
+unigram baseline it came from (−0.93 on the official split). But the encoder
+lost 1.2 points and the bigram baseline only 0.1, so the gap to the bigram
+baseline grew from 1.6 to **2.7** points. Compare models on one split; even the
+gap to a baseline does not transfer cleanly between splits.
 
 ### If Hugging Face is unreachable
 
@@ -225,10 +262,15 @@ features `[h·d_k, (h+1)·d_k)`.
 
 Plus eight more in `tests/test_imdb_csv.py` covering the CSV fallback: duplicate
 removal, disjoint stratified splits, reproducibility, and that the vocabulary is
-built from the training split alone.
+built from the training split alone. And three in `tests/test_data.py`: the
+collate function survives pickling into spawned DataLoader workers, a real
+two-worker loader runs, and a run's data order is set by its own seed rather
+than by how many runs shared the loader before it. **45 tests in all.**
 
 Test 8 is the most convincing single number: one review scored alone, then
-inside a batch padded to 512, must agree to ~1e-6.
+inside a batch padded to 512, must agree to ~1e-6. On trained IMDb models it
+holds for every one of 25,000 test reviews with the mask and masked pooling,
+and fails for 1.5–2.3% of them without (`scripts/padding_invariance.py`).
 
 ### The synthetic oracle
 
@@ -266,11 +308,13 @@ src/attn/
   bench.py        Task 5 benchmark: timing, memory, backend detection
   viz.py          heatmaps, per-head grids, rollout, ablation bars
   utils.py        seeding, config, run metadata
-tests/            the ten-test suite
+tests/            the ten-test suite, CSV leakage guards, data-loading guards
 scripts/          verify, train_imdb, run_ablations, benchmark, baseline,
-                  gradient_norms, export_attention
+                  gradient_norms, export_attention, probe_kernels,
+                  padding_invariance, summarize_results
 configs/          one YAML per experimental arm
-results/          one JSON per run — tables are generated from these
+results/          one JSON per run, committed — tables are generated from these
+                  (summary.md is the generated digest)
 ```
 
 `functional.py` deliberately has no `nn.Module` dependency, so it ports

@@ -1,0 +1,468 @@
+﻿
+==== PIPELINE START  git 2108b09  [2026-12-04 22:51:16] ====
+
+==== START verify_pytorch_claims  [2026-12-04 22:51:16] ====
+
+==== END verify_pytorch_claims (exit 0)  [2026-12-04 22:51:18] ====
+
+==== START baseline bigram  [2026-12-04 22:51:18] ====
+loading IMDb...
+Generating train split:   0%|          | 0/25000 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 25000/25000 [00:00<00:00, 318427.69 examples/s]
+Generating test split:   0%|          | 0/25000 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 25000/25000 [00:00<00:00, 276359.96 examples/s]
+Generating unsupervised split:   0%|          | 0/50000 [00:00<?, ? examples/s]Generating unsupervised split:  72%|███████▏  | 36000/50000 [00:00<00:00, 342418.56 examples/s]Generating unsupervised split: 100%|██████████| 50000/50000 [00:00<00:00, 346409.38 examples/s]
+fitting TF-IDF (1-2 grams, max 50,000 features) on train only...
+fitting logistic regression...
+
+  train accuracy: 0.9845
+  test  accuracy: 0.9046
+
+  Reference points:
+    88.89%  bag of words (Maas et al. 2011)
+    91.22%  NBSVM bigrams (Wang & Manning 2012)
+    ~94%+   fine-tuned BERT
+
+  If this beats the from-scratch Transformer, that is the expected
+  result for a 2-layer model trained on 25k reviews with no
+  pretraining. Report it.
+
+==== END baseline bigram (exit 0)  [2026-12-04 22:52:57] ====
+
+==== START baseline unigram  [2026-12-04 22:52:57] ====
+loading IMDb...
+fitting TF-IDF (1-1 grams, max 50,000 features) on train only...
+fitting logistic regression...
+
+  train accuracy: 0.9701
+  test  accuracy: 0.8878
+
+  Reference points:
+    88.89%  bag of words (Maas et al. 2011)
+    91.22%  NBSVM bigrams (Wang & Manning 2012)
+    ~94%+   fine-tuned BERT
+
+  If this beats the from-scratch Transformer, that is the expected
+  result for a 2-layer model trained on 25k reviews with no
+  pretraining. Report it.
+
+==== END baseline unigram (exit 0)  [2026-12-04 22:53:12] ====
+
+==== START ablations  [2026-12-04 22:53:12] ====
+building data pipeline (shared across all arms)...
+  vocab 25,000, test set 25,000
+
+====================================================================
+ARM: padding
+====================================================================
+
+  pad_both  seed 0
+    test_acc 0.8774  params 3,597,058
+
+  pad_both  seed 1
+    test_acc 0.8766  params 3,597,058
+
+  pad_both  seed 2
+    test_acc 0.8774  params 3,597,058
+
+  pad_both  seed 3
+    test_acc 0.8783  params 3,597,058
+
+  pad_both  seed 4
+    test_acc 0.8785  params 3,597,058
+  pad_both: 0.8776 +/- 0.0008  (n=5)
+
+  pad_nomask  seed 0
+    test_acc 0.8813  params 3,597,058
+
+  pad_nomask  seed 1
+    test_acc 0.8768  params 3,597,058
+
+  pad_nomask  seed 2
+    test_acc 0.8766  params 3,597,058
+
+  pad_nomask  seed 3
+    test_acc 0.8766  params 3,597,058
+
+  pad_nomask  seed 4
+    test_acc 0.8780  params 3,597,058
+  pad_nomask: 0.8779 +/- 0.0020  (n=5)
+
+  pad_nopool  seed 0
+    test_acc 0.8771  params 3,597,058
+
+  pad_nopool  seed 1
+    test_acc 0.8784  params 3,597,058
+
+  pad_nopool  seed 2
+    test_acc 0.8758  params 3,597,058
+
+  pad_nopool  seed 3
+    test_acc 0.8766  params 3,597,058
+
+  pad_nopool  seed 4
+    test_acc 0.8786  params 3,597,058
+  pad_nopool: 0.8773 +/- 0.0012  (n=5)
+
+  pad_neither  seed 0
+    test_acc 0.8770  params 3,597,058
+
+  pad_neither  seed 1
+    test_acc 0.8790  params 3,597,058
+
+  pad_neither  seed 2
+    test_acc 0.8767  params 3,597,058
+
+  pad_neither  seed 3
+    test_acc 0.8747  params 3,597,058
+
+  pad_neither  seed 4
+    test_acc 0.8772  params 3,597,058
+  pad_neither: 0.8769 +/- 0.0016  (n=5)
+
+  --- padding summary ---
+  arm                      mean      std    n
+  pad_both               0.8776   0.0008    5
+  pad_nomask             0.8779   0.0020    5
+  pad_nopool             0.8773   0.0012    5
+  pad_neither            0.8769   0.0016    5
+
+  95% binomial interval at 0.878 on n=25,000: +/-0.0041 (0.41 points)
+  pad_nomask - pad_both = +0.0002  ->  INSIDE the noise floor
+  pad_nomask - pad_nopool = +0.0006  ->  INSIDE the noise floor
+  pad_nomask - pad_neither = +0.0010  ->  INSIDE the noise floor
+====================================================================
+ARM: heads
+====================================================================
+
+  heads_2  seed 0
+    test_acc 0.8774  params 3,597,058
+
+  heads_2  seed 1
+    test_acc 0.8784  params 3,597,058
+
+  heads_2  seed 2
+    test_acc 0.8797  params 3,597,058
+
+  heads_2  seed 3
+    test_acc 0.8767  params 3,597,058
+
+  heads_2  seed 4
+    test_acc 0.8787  params 3,597,058
+  heads_2: 0.8782 +/- 0.0011  (n=5)
+
+  heads_4  seed 0
+    test_acc 0.8773  params 3,597,058
+
+  heads_4  seed 1
+    test_acc 0.8766  params 3,597,058
+
+  heads_4  seed 2
+    test_acc 0.8774  params 3,597,058
+
+  heads_4  seed 3
+    test_acc 0.8783  params 3,597,058
+
+  heads_4  seed 4
+    test_acc 0.8785  params 3,597,058
+  heads_4: 0.8776 +/- 0.0008  (n=5)
+
+  heads_8  seed 0
+    test_acc 0.8779  params 3,597,058
+
+  heads_8  seed 1
+    test_acc 0.8789  params 3,597,058
+
+  heads_8  seed 2
+    test_acc 0.8774  params 3,597,058
+
+  heads_8  seed 3
+    test_acc 0.8778  params 3,597,058
+
+  heads_8  seed 4
+    test_acc 0.8794  params 3,597,058
+  heads_8: 0.8783 +/- 0.0009  (n=5)
+
+  --- heads summary ---
+  arm                      mean      std    n
+  heads_2                0.8782   0.0011    5
+  heads_4                0.8776   0.0008    5
+  heads_8                0.8783   0.0009    5
+
+  95% binomial interval at 0.878 on n=25,000: +/-0.0041 (0.41 points)
+  heads_8 - heads_2 = +0.0001  ->  INSIDE the noise floor
+  heads_8 - heads_4 = +0.0007  ->  INSIDE the noise floor
+====================================================================
+ARM: pe
+====================================================================
+
+  pe_sinusoidal  seed 0
+    test_acc 0.8773  params 3,597,058
+
+  pe_sinusoidal  seed 1
+    test_acc 0.8766  params 3,597,058
+
+  pe_sinusoidal  seed 2
+    test_acc 0.8774  params 3,597,058
+
+  pe_sinusoidal  seed 3
+    test_acc 0.8783  params 3,597,058
+
+  pe_sinusoidal  seed 4
+    test_acc 0.8785  params 3,597,058
+  pe_sinusoidal: 0.8776 +/- 0.0008  (n=5)
+
+  pe_learned  seed 0
+    test_acc 0.8750  params 3,629,826
+
+  pe_learned  seed 1
+    test_acc 0.8760  params 3,629,826
+
+  pe_learned  seed 2
+    test_acc 0.8755  params 3,629,826
+
+  pe_learned  seed 3
+    test_acc 0.8704  params 3,629,826
+
+  pe_learned  seed 4
+    test_acc 0.8755  params 3,629,826
+  pe_learned: 0.8745 +/- 0.0023  (n=5)
+
+  pe_none  seed 0
+    test_acc 0.8744  params 3,597,058
+
+  pe_none  seed 1
+    test_acc 0.8721  params 3,597,058
+
+  pe_none  seed 2
+    test_acc 0.8741  params 3,597,058
+
+  pe_none  seed 3
+    test_acc 0.8736  params 3,597,058
+
+  pe_none  seed 4
+    test_acc 0.8745  params 3,597,058
+  pe_none: 0.8737 +/- 0.0010  (n=5)
+
+  --- pe summary ---
+  arm                      mean      std    n
+  pe_sinusoidal          0.8776   0.0008    5
+  pe_learned             0.8745   0.0023    5
+  pe_none                0.8737   0.0010    5
+
+  95% binomial interval at 0.878 on n=25,000: +/-0.0041 (0.41 points)
+  pe_sinusoidal - pe_learned = +0.0031  ->  INSIDE the noise floor
+  pe_sinusoidal - pe_none = +0.0039  ->  INSIDE the noise floor
+====================================================================
+ARM: impl
+====================================================================
+
+  impl_custom  seed 0
+    test_acc 0.8773  params 3,597,058
+
+  impl_custom  seed 1
+    test_acc 0.8766  params 3,597,058
+
+  impl_custom  seed 2
+    test_acc 0.8774  params 3,597,058
+
+  impl_custom  seed 3
+    test_acc 0.8783  params 3,597,058
+
+  impl_custom  seed 4
+    test_acc 0.8785  params 3,597,058
+  impl_custom: 0.8776 +/- 0.0008  (n=5)
+
+  impl_torch_weights  seed 0
+    test_acc 0.8766  params 3,597,058
+
+  impl_torch_weights  seed 1
+    test_acc 0.8752  params 3,597,058
+
+  impl_torch_weights  seed 2
+    test_acc 0.8776  params 3,597,058
+
+  impl_torch_weights  seed 3
+    test_acc 0.8768  params 3,597,058
+
+  impl_torch_weights  seed 4
+    test_acc 0.8771  params 3,597,058
+  impl_torch_weights: 0.8767 +/- 0.0009  (n=5)
+
+  impl_torch_fast  seed 0
+    test_acc 0.8774  params 3,597,058
+
+  impl_torch_fast  seed 1
+    test_acc 0.8760  params 3,597,058
+
+  impl_torch_fast  seed 2
+    test_acc 0.8769  params 3,597,058
+
+  impl_torch_fast  seed 3
+    test_acc 0.8766  params 3,597,058
+
+  impl_torch_fast  seed 4
+    test_acc 0.8772  params 3,597,058
+  impl_torch_fast: 0.8768 +/- 0.0005  (n=5)
+
+  --- impl summary ---
+  arm                      mean      std    n
+  impl_custom            0.8776   0.0008    5
+  impl_torch_weights     0.8767   0.0009    5
+  impl_torch_fast        0.8768   0.0005    5
+
+  95% binomial interval at 0.878 on n=25,000: +/-0.0041 (0.41 points)
+  impl_custom - impl_torch_weights = +0.0009  ->  INSIDE the noise floor
+  impl_custom - impl_torch_fast = +0.0008  ->  INSIDE the noise floor
+
+  figures -> D:\repos\Self_Attention_Encoder\figures
+
+==== END ablations (exit 0)  [2026-12-04 23:24:04] ====
+
+==== START benchmark  [2026-12-04 23:24:04] ====
+Environment
+  torch_version: 2.15.0+cu132
+  cuda_version: 13.2
+  git_sha: 2108b09
+  cuda_available: True
+  gpu_name: NVIDIA GeForce RTX 4070
+  compute_capability: sm89
+  tf32_matmul: False
+  cudnn_benchmark: False
+
+SDPA backend availability on this device
+  flash: True
+  mem_efficient: True
+  math: True
+  compute_capability: sm89
+  gpu_name: NVIDIA GeForce RTX 4070
+  (FlashAttention is gated to newer architectures than the T4/P100;
+   the memory-efficient kernel still demonstrates the scaling story.)
+
+Benchmarking 3 arms x 4 lengths
+  custom         L=  128 fp32 train      5.35 ms     167.8 MiB
+  torch_weights  L=  128 fp32 train      5.55 ms     171.8 MiB
+  torch_fast     L=  128 fp32 train      5.22 ms     136.1 MiB
+  custom         L=  256 fp32 train     10.11 ms     358.0 MiB
+  torch_weights  L=  256 fp32 train      7.73 ms     366.0 MiB
+  torch_fast     L=  256 fp32 train      6.85 ms     222.5 MiB
+  custom         L=  512 fp32 train     31.42 ms    1071.9 MiB
+  torch_weights  L=  512 fp32 train     22.09 ms    1056.5 MiB
+  torch_fast     L=  512 fp32 train     17.33 ms     403.3 MiB
+  custom         L= 1024 fp32 train    109.66 ms    3766.7 MiB
+  torch_weights  L= 1024 fp32 train     70.63 ms    3671.3 MiB
+  torch_fast     L= 1024 fp32 train     51.91 ms     765.2 MiB
+  custom         L=  128 fp32 eval       2.37 ms      54.0 MiB
+  torch_weights  L=  128 fp32 eval       1.79 ms      55.9 MiB
+  torch_fast     L=  128 fp32 eval       1.77 ms      42.0 MiB
+  custom         L=  256 fp32 eval       3.45 ms     133.9 MiB
+  torch_weights  L=  256 fp32 eval       1.99 ms     134.0 MiB
+  torch_fast     L=  256 fp32 eval       2.05 ms     102.0 MiB
+  custom         L=  512 fp32 eval      10.84 ms     446.1 MiB
+  torch_weights  L=  512 fp32 eval       5.01 ms     446.2 MiB
+  torch_fast     L=  512 fp32 eval       5.00 ms     318.2 MiB
+  custom         L= 1024 fp32 eval      38.71 ms    1646.5 MiB
+  torch_weights  L= 1024 fp32 eval      15.70 ms    1646.7 MiB
+  torch_fast     L= 1024 fp32 eval      15.70 ms    1134.7 MiB
+  custom         L=  128 fp16 train      6.84 ms     131.5 MiB
+  torch_weights  L=  128 fp16 train      4.73 ms     138.9 MiB
+  torch_fast     L=  128 fp16 train      4.55 ms     102.4 MiB
+  custom         L=  256 fp16 train      6.60 ms     293.6 MiB
+  torch_weights  L=  256 fp16 train      6.28 ms     320.2 MiB
+  torch_fast     L=  256 fp16 train      5.50 ms     157.0 MiB
+  custom         L=  512 fp16 train     22.97 ms     913.0 MiB
+  torch_weights  L=  512 fp16 train     16.21 ms     950.7 MiB
+  torch_fast     L=  512 fp16 train      7.96 ms     263.7 MiB
+  custom         L= 1024 fp16 train     79.76 ms    3255.7 MiB
+  torch_weights  L= 1024 fp16 train     53.71 ms    3267.6 MiB
+  torch_fast     L= 1024 fp16 train     19.72 ms     485.3 MiB
+  custom         L=  128 fp16 eval       1.59 ms      42.9 MiB
+  torch_weights  L=  128 fp16 eval       2.82 ms      52.1 MiB
+  torch_fast     L=  128 fp16 eval       1.39 ms      32.1 MiB
+  custom         L=  256 fp16 eval       2.55 ms     111.9 MiB
+  torch_weights  L=  256 fp16 eval       2.53 ms     122.2 MiB
+  torch_fast     L=  256 fp16 eval       2.48 ms      47.9 MiB
+  custom         L=  512 fp16 eval       8.15 ms     370.1 MiB
+  torch_weights  L=  512 fp16 eval       4.59 ms     382.6 MiB
+  torch_fast     L=  512 fp16 eval       2.39 ms      82.1 MiB
+  custom         L= 1024 fp16 eval      29.13 ms    1366.5 MiB
+  torch_weights  L= 1024 fp16 eval      14.73 ms    1383.3 MiB
+  torch_fast     L= 1024 fp16 eval       4.17 ms     150.5 MiB
+
+  saved -> results\benchmark.json
+
+====================================================================
+TABLES FOR THE REPORT
+====================================================================
+
+### fp32, train
+
+| Implementation | Seq len | Params | Median ms | IQR ms | Peak MiB |
+| --- | --- | --- | --- | --- | --- |
+| custom | 128 | 3,597,058 | 5.35 | 1.60 | 167.8 |
+| torch_fast | 128 | 3,597,058 | 5.22 | 2.07 | 136.1 |
+| torch_weights | 128 | 3,597,058 | 5.55 | 2.14 | 171.8 |
+| custom | 256 | 3,597,058 | 10.11 | 0.35 | 358.0 |
+| torch_fast | 256 | 3,597,058 | 6.85 | 0.96 | 222.5 |
+| torch_weights | 256 | 3,597,058 | 7.73 | 0.56 | 366.0 |
+| custom | 512 | 3,597,058 | 31.42 | 0.44 | 1071.9 |
+| torch_fast | 512 | 3,597,058 | 17.33 | 0.37 | 403.3 |
+| torch_weights | 512 | 3,597,058 | 22.09 | 0.26 | 1056.5 |
+| custom | 1024 | 3,597,058 | 109.66 | 0.24 | 3766.7 |
+| torch_fast | 1024 | 3,597,058 | 51.91 | 0.25 | 765.2 |
+| torch_weights | 1024 | 3,597,058 | 70.63 | 0.28 | 3671.3 |
+
+### fp32, eval
+
+| Implementation | Seq len | Params | Median ms | IQR ms | Peak MiB |
+| --- | --- | --- | --- | --- | --- |
+| custom | 128 | 3,597,058 | 2.37 | 0.20 | 54.0 |
+| torch_fast | 128 | 3,597,058 | 1.77 | 0.75 | 42.0 |
+| torch_weights | 128 | 3,597,058 | 1.79 | 0.87 | 55.9 |
+| custom | 256 | 3,597,058 | 3.45 | 0.14 | 133.9 |
+| torch_fast | 256 | 3,597,058 | 2.05 | 0.08 | 102.0 |
+| torch_weights | 256 | 3,597,058 | 1.99 | 0.09 | 134.0 |
+| custom | 512 | 3,597,058 | 10.84 | 0.12 | 446.1 |
+| torch_fast | 512 | 3,597,058 | 5.00 | 0.08 | 318.2 |
+| torch_weights | 512 | 3,597,058 | 5.01 | 0.09 | 446.2 |
+| custom | 1024 | 3,597,058 | 38.71 | 0.16 | 1646.5 |
+| torch_fast | 1024 | 3,597,058 | 15.70 | 0.13 | 1134.7 |
+| torch_weights | 1024 | 3,597,058 | 15.70 | 0.18 | 1646.7 |
+
+### fp16, train
+
+| Implementation | Seq len | Params | Median ms | IQR ms | Peak MiB |
+| --- | --- | --- | --- | --- | --- |
+| custom | 128 | 3,597,058 | 6.84 | 3.92 | 131.5 |
+| torch_fast | 128 | 3,597,058 | 4.55 | 1.63 | 102.4 |
+| torch_weights | 128 | 3,597,058 | 4.73 | 0.95 | 138.9 |
+| custom | 256 | 3,597,058 | 6.60 | 1.26 | 293.6 |
+| torch_fast | 256 | 3,597,058 | 5.50 | 2.12 | 157.0 |
+| torch_weights | 256 | 3,597,058 | 6.28 | 2.10 | 320.2 |
+| custom | 512 | 3,597,058 | 22.97 | 0.38 | 913.0 |
+| torch_fast | 512 | 3,597,058 | 7.96 | 1.71 | 263.7 |
+| torch_weights | 512 | 3,597,058 | 16.21 | 0.44 | 950.7 |
+| custom | 1024 | 3,597,058 | 79.76 | 0.38 | 3255.7 |
+| torch_fast | 1024 | 3,597,058 | 19.72 | 0.43 | 485.3 |
+| torch_weights | 1024 | 3,597,058 | 53.71 | 0.37 | 3267.6 |
+
+### fp16, eval
+
+| Implementation | Seq len | Params | Median ms | IQR ms | Peak MiB |
+| --- | --- | --- | --- | --- | --- |
+| custom | 128 | 3,597,058 | 1.59 | 0.68 | 42.9 |
+| torch_fast | 128 | 3,597,058 | 1.39 | 1.41 | 32.1 |
+| torch_weights | 128 | 3,597,058 | 2.82 | 0.33 | 52.1 |
+| custom | 256 | 3,597,058 | 2.55 | 1.06 | 111.9 |
+| torch_fast | 256 | 3,597,058 | 2.48 | 1.05 | 47.9 |
+| torch_weights | 256 | 3,597,058 | 2.53 | 1.11 | 122.2 |
+| custom | 512 | 3,597,058 | 8.15 | 0.19 | 370.1 |
+| torch_fast | 512 | 3,597,058 | 2.39 | 0.64 | 82.1 |
+| torch_weights | 512 | 3,597,058 | 4.59 | 0.16 | 382.6 |
+| custom | 1024 | 3,597,058 | 29.13 | 0.24 | 1366.5 |
+| torch_fast | 1024 | 3,597,058 | 4.17 | 0.14 | 150.5 |
+| torch_weights | 1024 | 3,597,058 | 14.73 | 0.12 | 1383.3 |
+
+parameter counts match across arms: True
+
+==== END benchmark (exit 0)  [2026-12-04 23:25:44] ====
+
+==== PIPELINE DONE  [2026-12-04 23:25:44] ====

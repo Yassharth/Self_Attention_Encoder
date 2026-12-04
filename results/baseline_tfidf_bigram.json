@@ -1,0 +1,22 @@
+{
+  "model": "tfidf_logreg",
+  "train_acc": 0.98448,
+  "test_acc": 0.90464,
+  "max_features": 50000,
+  "ngram_range": [
+    1,
+    2
+  ],
+  "source": "huggingface",
+  "official_split": true,
+  "metadata": {
+    "torch_version": "2.15.0+cu132",
+    "cuda_version": "13.2",
+    "git_sha": "2108b09",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070",
+    "compute_capability": "sm89",
+    "tf32_matmul": false,
+    "cudnn_benchmark": false
+  }
+}

@@ -239,6 +239,10 @@ def plot_ablation_bars(
 
     Showing the individual points matters: a mean with an error bar can hide a
     bimodal arm, where two seeds diverged for a real reason.
+
+    Drawn as points with whiskers rather than bars. A bar has to start at zero
+    to be honest, and on a zero-based axis differences of a few tenths of a
+    point -- the scale every arm here lives on -- are invisible.
     """
     plt = _lazy_plt()
     labels = list(results.keys())
@@ -247,12 +251,15 @@ def plot_ablation_bars(
 
     fig, ax = plt.subplots(figsize=(max(5, 1.4 * len(labels)), 4.5))
     x = np.arange(len(labels))
-    ax.bar(x, means, yerr=stds, capsize=5, alpha=0.75, color="#2B5F86")
+    ax.errorbar(x, means, yerr=stds, fmt="s", markersize=8, capsize=6, color="#2B5F86",
+                label="mean ± std", zorder=2)
 
     for i, k in enumerate(labels):
         pts = results[k]
-        ax.scatter([i] * len(pts), pts, color="#C0531F", zorder=3, s=18,
+        jitter = np.linspace(-0.12, 0.12, len(pts)) if len(pts) > 1 else [0.0]
+        ax.scatter(i + np.asarray(jitter), pts, color="#C0531F", zorder=3, s=18,
                    label="individual seeds" if i == 0 else None)
+    ax.set_xlim(-0.6, len(labels) - 0.4)
 
     if noise_floor is not None:
         best = max(means)

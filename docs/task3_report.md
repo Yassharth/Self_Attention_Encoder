@@ -19,8 +19,9 @@ python scripts/verify_pytorch_claims.py --markdown
 ```
 
 **Measured on:** PyTorch 2.15.0+cu132, CUDA 13.2, Python 3.13 — 20/20 checks
-passing. The backend section (§6) is hardware-dependent and must be re-run on
-the GPU you report.
+passing on CPU, and **22/22 on an NVIDIA GeForce RTX 4070 (sm89)**, the GPU the
+Task 5 benchmark ran on. On a GPU the backend section expands to one check per
+SDPA backend; its results are in §6.
 
 The three source files that matter:
 
@@ -509,12 +510,52 @@ Control with `torch.nn.attention.sdpa_kernel([...])`. Forcing a single
 ineligible backend **raises**, and that exception is the proof of which path a
 run actually took.
 
-> **Measured on this machine:** CPU only — backend availability is a property
-> of the hardware and was not measured. **Re-run
-> `scripts/verify_pytorch_claims.py` on the GPU you report**, and paste §5 of
-> its output here. FlashAttention requires sm80+, so on a T4 (sm75) or P100
-> (sm60) expect the memory-efficient kernel instead. That changes the expected
-> magnitude of the Task 5 gap, not its direction.
+### 6.1 Measured: which backends this GPU admits
+
+`scripts/verify_pytorch_claims.py` §5, on the GPU the benchmark used. Each
+backend is forced alone on a bare fp16 call (`L=256`, `d_k=32`, no mask); an
+ineligible backend would raise.
+
+| Backend | NVIDIA GeForce RTX 4070 (sm89), PyTorch 2.15.0+cu132, CUDA 13.2 |
+| --- | --- |
+| `FLASH_ATTENTION` | **available** |
+| `EFFICIENT_ATTENTION` | **available** |
+| `MATH` | **available** |
+
+`attn/bench.py::detect_sdpa_backend` agrees, and adds that in **fp32 FlashAttention
+is not available** — it has fp16/bf16 kernels only.
+
+### 6.2 Measured: which kernel actually ran
+
+Admitted is not the same as used. `scripts/probe_kernels.py` profiles one real
+training step of each Task 5 arm (batch 32, `L=256`, the key-padding mask the
+encoder always passes) and records the CUDA kernels it launched
+(`results/kernels.json`):
+
+| Arm | dtype | Attention kernel launched | GEMM launches / step |
+| --- | --- | --- | --- |
+| `custom` | fp32 | none — explicit `matmul` + `softmax` | 66 |
+| `torch_weights` | fp32 | none — explicit `matmul` + `softmax` | 50 |
+| `torch_fast` | fp32 | `fmha_cutlassF/B_f32` — **memory-efficient** | 38 |
+| `custom` | fp16 | none — explicit `matmul` + `softmax` | 63 |
+| `torch_weights` | fp16 | none — explicit `matmul` + `softmax` | 47 |
+| `torch_fast` | fp16 | `fmha_cutlassF/B_f16` — **memory-efficient** | 35 |
+
+Two things follow.
+
+1. **FlashAttention never ran, even though this GPU admits it.** FlashAttention
+   accepts no explicit mask, and `nn.MultiheadAttention` turns
+   `key_padding_mask` into one before calling SDPA; in fp32 there is no Flash
+   kernel at all. The fused path in every Task 5 row is therefore the
+   memory-efficient kernel — the same one a T4 would use — and the gap measured
+   is the memory-efficient gap. A batch with no padding, passed with
+   `key_padding_mask=None`, would be eligible for Flash in fp16; that was not
+   the configuration benchmarked.
+2. **The fused QKV projection is visible in the trace.** `torch_weights` runs the
+   same explicit algorithm as `custom` yet launches 16 fewer GEMMs per step.
+   The packed `(3E, E)` projection accounts for 12 of them — three GEMMs become
+   one for the forward product and for each of the two backward products, in
+   each of two layers. The trace does not attribute the remaining four.
 
 ---
 

@@ -1,0 +1,1475 @@
+{
+  "rows": [
+    {
+      "attn_impl": "custom",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 234,
+      "gemm_launches": 66,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 5.966,
+        "gemm": 2.93,
+        "softmax": 0.702
+      },
+      "device_ms_total": 9.599,
+      "top_kernels_ms": [
+        [
+          "Memcpy DtoD (Device -> Device)",
+          1.136,
+          8
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          1.017,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.555,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nt",
+          0.54,
+          4
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          0.516,
+          9
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3819masked_scale_kernel",
+          0.501,
+          9
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          0.441,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.435,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 216,
+      "gemm_launches": 50,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 3.656,
+        "gemm": 2.866,
+        "softmax": 0.691
+      },
+      "device_ms_total": 7.213,
+      "top_kernels_ms": [
+        [
+          "ampere_sgemm_128x128_nn",
+          0.582,
+          4
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          0.541,
+          9
+        ],
+        [
+          "ampere_sgemm_128x128_nt",
+          0.533,
+          4
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3819masked_scale_kernel",
+          0.48,
+          7
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          0.456,
+          6
+        ],
+        [
+          "ampere_sgemm_64x64_nn",
+          0.447,
+          6
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.441,
+          2
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          0.44,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f32_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIfN7cutlass4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE",
+        "_Z48fmha_cutlassB_f32_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm80EfLb1ELb1ELb0ELi64ELi64ELi32ELb0EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 210,
+      "gemm_launches": 38,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 2.518,
+        "fused_attention": 2.464,
+        "gemm": 1.438,
+        "softmax": 0.002
+      },
+      "device_ms_total": 6.422,
+      "top_kernels_ms": [
+        [
+          "_Z48fmha_cutlassB_f32_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm",
+          1.812,
+          2
+        ],
+        [
+          "_Z39fmha_cutlassF_f32_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIfN7cutlass4arch4Sm80ELb1ELi64ELi64",
+          0.651,
+          2
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          0.459,
+          6
+        ],
+        [
+          "ampere_sgemm_64x64_nn",
+          0.447,
+          6
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.256,
+          30
+        ],
+        [
+          "_ZN7cutlass7Kernel2I42cutlass_80_simt_sgemm_128x64_8x5_nt_align1EEvNT_6ParamsE",
+          0.244,
+          6
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          0.177,
+          7
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLy3EELb0EEEviT0_T1_",
+          0.173,
+          10
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 311,
+      "gemm_launches": 63,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 3.98,
+        "gemm": 0.982,
+        "softmax": 0.729
+      },
+      "device_ms_total": 5.69,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          0.462,
+          44
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.443,
+          2
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          0.439,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          0.347,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          0.343,
+          40
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          0.288,
+          2
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          0.239,
+          8
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.218,
+          16
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 265,
+      "gemm_launches": 47,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 3.482,
+        "gemm": 0.965,
+        "softmax": 0.562
+      },
+      "device_ms_total": 5.008,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.441,
+          2
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfN3c104HalfEfLi8ELb0ELb0ELi32EEEvPT0_PKT_S7_iiiP",
+          0.407,
+          2
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          0.377,
+          3
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3819masked_scale_kernel",
+          0.338,
+          3
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          0.251,
+          32
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          0.229,
+          26
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.208,
+          16
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn",
+          0.17,
+          6
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 256,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE",
+        "_Z48fmha_cutlassB_f16_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm80ENS1_6half_tELb1ELb1ELb1ELi64ELi64ELi32ELb0EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 249,
+      "gemm_launches": 35,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 1.976,
+        "fused_attention": 0.754,
+        "gemm": 0.56,
+        "softmax": 0.002
+      },
+      "device_ms_total": 3.292,
+      "top_kernels_ms": [
+        [
+          "_Z48fmha_cutlassB_f16_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm",
+          0.555,
+          2
+        ],
+        [
+          "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb",
+          0.199,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.194,
+          24
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f35GammaBetaBackwardCUDAKernelTemplateIffLj32ELj32ELj",
+          0.152,
+          5
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.139,
+          5
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_nn",
+          0.126,
+          6
+        ],
+        [
+          "_ZN2at6native57_GLOBAL__N__eeeb9840_24_ForeachBinaryOpScalar_cu_86b9896c25multi_tensor_apply_kernelINS1_18TensorListMeta",
+          0.117,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f39layer_norm_grad_input_kernel_vectorizedIffLb0EEEvP",
+          0.114,
+          5
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 63,
+      "gemm_launches": 18,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 1.896,
+        "gemm": 1.019,
+        "softmax": 0.263
+      },
+      "device_ms_total": 3.178,
+      "top_kernels_ms": [
+        [
+          "Memcpy DtoD (Device -> Device)",
+          0.577,
+          4
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          0.51,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          0.39,
+          4
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          0.341,
+          4
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          0.289,
+          2
+        ],
+        [
+          "ampere_sgemm_32x128_tn",
+          0.282,
+          8
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          0.263,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.142,
+          8
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": true,
+      "kernel_launches": 49,
+      "gemm_launches": 14,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 0.484,
+        "gemm": 0.948,
+        "softmax": 0.294
+      },
+      "device_ms_total": 1.726,
+      "top_kernels_ms": [
+        [
+          "ampere_sgemm_128x64_tn",
+          0.46,
+          6
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi8ELb0ELb1ELi32EEEvPT0_PKT_iiiPKbib",
+          0.294,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          0.282,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.138,
+          5
+        ],
+        [
+          "ampere_sgemm_128x128_tn",
+          0.129,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.114,
+          2
+        ],
+        [
+          "_ZN2at6native45_GLOBAL__N__26985c89_12_attention_cu_6cc79e1a33transform_bias_rescale_qkv_kernelIffLb1EEEvN5torch10header",
+          0.087,
+          2
+        ],
+        [
+          "ampere_sgemm_32x128_tn",
+          0.07,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": true,
+      "kernel_launches": 49,
+      "gemm_launches": 14,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 0.484,
+        "gemm": 0.947,
+        "softmax": 0.292
+      },
+      "device_ms_total": 1.723,
+      "top_kernels_ms": [
+        [
+          "ampere_sgemm_128x64_tn",
+          0.459,
+          6
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi8ELb0ELb1ELi32EEEvPT0_PKT_iiiPKbib",
+          0.292,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          0.283,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.137,
+          5
+        ],
+        [
+          "ampere_sgemm_128x128_tn",
+          0.128,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.114,
+          2
+        ],
+        [
+          "_ZN2at6native45_GLOBAL__N__26985c89_12_attention_cu_6cc79e1a33transform_bias_rescale_qkv_kernelIffLb1EEEvN5torch10header",
+          0.087,
+          2
+        ],
+        [
+          "ampere_sgemm_32x128_tn",
+          0.07,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 99,
+      "gemm_launches": 17,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 1.177,
+        "gemm": 0.319,
+        "softmax": 0.292
+      },
+      "device_ms_total": 1.788,
+      "top_kernels_ms": [
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi8ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          0.292,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          0.248,
+          37
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          0.174,
+          4
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.139,
+          5
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          0.134,
+          2
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          0.12,
+          4
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIN3c104HalfES4_S4_NS0_15binary_internal10MulFunctorI",
+          0.117,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.095,
+          8
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 79,
+      "gemm_launches": 13,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 0.69,
+        "gemm": 0.338,
+        "softmax": 0.152
+      },
+      "device_ms_total": 1.18,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          0.224,
+          27
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIN3c104HalfEffLi8ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          0.152,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.139,
+          5
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.12,
+          6
+        ],
+        [
+          "_ZN7cutlass7Kernel2I66cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_128x1_tn_align8EEvNT_6ParamsE",
+          0.073,
+          2
+        ],
+        [
+          "ampere_fp16_s16816gemm_fp16_128x64_ldg8_relu_f2f_tn",
+          0.065,
+          2
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+          0.059,
+          2
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn",
+          0.058,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 256,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 73,
+      "gemm_launches": 9,
+      "softmax_launches": 0,
+      "device_ms_by_category": {
+        "elementwise_and_other": 0.394,
+        "fused_attention": 0.133,
+        "gemm": 0.221
+      },
+      "device_ms_total": 0.749,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.139,
+          5
+        ],
+        [
+          "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb",
+          0.133,
+          2
+        ],
+        [
+          "_ZN7cutlass7Kernel2I66cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_128x1_tn_align8EEvNT_6ParamsE",
+          0.073,
+          2
+        ],
+        [
+          "ampere_fp16_s16816gemm_fp16_128x64_ldg8_relu_f2f_tn",
+          0.065,
+          2
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+          0.058,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          0.049,
+          25
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.044,
+          4
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastINS0_15CUDAFunctor_addIN3c104HalfEEEEEvRNS_18Te",
+          0.031,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 233,
+      "gemm_launches": 66,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 72.302,
+        "gemm": 24.426,
+        "softmax": 11.664
+      },
+      "device_ms_total": 108.392,
+      "top_kernels_ms": [
+        [
+          "Memcpy DtoD (Device -> Device)",
+          18.614,
+          8
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          18.533,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          9.315,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nt",
+          7.06,
+          4
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          6.946,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          6.931,
+          2
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          6.509,
+          9
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          6.216,
+          4
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 213,
+      "gemm_launches": 50,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 30.971,
+        "gemm": 26.69,
+        "softmax": 11.651
+      },
+      "device_ms_total": 69.313,
+      "top_kernels_ms": [
+        [
+          "ampere_sgemm_128x128_tn",
+          7.524,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          7.359,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nt",
+          7.051,
+          4
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          6.945,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          6.929,
+          2
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          6.485,
+          9
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3819masked_scale_kernel",
+          5.895,
+          7
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          4.704,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp32",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f32_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIfN7cutlass4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE",
+        "_Z48fmha_cutlassB_f32_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm80EfLb1ELb1ELb0ELi64ELi64ELi32ELb0EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 207,
+      "gemm_launches": 38,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 11.95,
+        "fused_attention": 33.05,
+        "gemm": 4.767,
+        "softmax": 0.002
+      },
+      "device_ms_total": 49.769,
+      "top_kernels_ms": [
+        [
+          "_Z48fmha_cutlassB_f32_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm",
+          24.594,
+          2
+        ],
+        [
+          "_Z39fmha_cutlassF_f32_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIfN7cutlass4arch4Sm80ELb1ELi64ELi64",
+          8.456,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          2.077,
+          30
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          1.748,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLy3EELb0EEEviT0_T1_",
+          1.691,
+          10
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          1.024,
+          7
+        ],
+        [
+          "ampere_sgemm_64x64_nn",
+          1.023,
+          4
+        ],
+        [
+          "_ZN7cutlass7Kernel2I42cutlass_80_simt_sgemm_128x64_8x5_nt_align1EEvNT_6ParamsE",
+          0.892,
+          6
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 312,
+      "gemm_launches": 63,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 57.744,
+        "gemm": 9.332,
+        "softmax": 11.657
+      },
+      "device_ms_total": 78.733,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          10.652,
+          8
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          9.262,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          7.276,
+          40
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          7.125,
+          44
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_S5_iiiPKb",
+          6.946,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          6.924,
+          2
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          4.709,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIN3c104HalfES4_S4_NS0_15binary_internal10MulFunctorI",
+          4.627,
+          4
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 266,
+      "gemm_launches": 47,
+      "softmax_launches": 6,
+      "device_ms_by_category": {
+        "elementwise_and_other": 32.988,
+        "gemm": 10.399,
+        "softmax": 9.43
+      },
+      "device_ms_total": 52.817,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          6.927,
+          2
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2121softmax_warp_backwardIfN3c104HalfEfLi10ELb0ELb0ELi32EEEvPT0_PKT_S7_iii",
+          5.793,
+          2
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIffjLi1ELi4EbEEvNS_4cuda6detail10Ten",
+          5.531,
+          3
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3819masked_scale_kernel",
+          5.258,
+          3
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          3.659,
+          26
+        ],
+        [
+          "ampere_fp16_s16816gemm_fp16_128x64_ldg8_f2f_tn",
+          3.639,
+          4
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIN3c104HalfEffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbi",
+          3.634,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          3.587,
+          32
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp16",
+      "mode": "train",
+      "seq_len": 1024,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE",
+        "_Z48fmha_cutlassB_f16_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm80ENS1_6half_tELb1ELb1ELb1ELi64ELi64ELi32ELb0EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 250,
+      "gemm_launches": 35,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 7.523,
+        "fused_attention": 9.46,
+        "gemm": 1.62,
+        "softmax": 0.002
+      },
+      "device_ms_total": 18.605,
+      "top_kernels_ms": [
+        [
+          "_Z48fmha_cutlassB_f16_aligned_64x64_k32_dropout_sm80N22PyTorchMemEffAttention23AttentionBackwardKernelIN7cutlass4arch4Sm",
+          6.988,
+          2
+        ],
+        [
+          "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb",
+          2.472,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.975,
+          24
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f35GammaBetaBackwardCUDAKernelTemplateIffLj32ELj32ELj",
+          0.596,
+          5
+        ],
+        [
+          "_ZN2at6native43_GLOBAL__N__5ad584b7_10_Dropout_cu_0e96ed3824fused_dropout_kernel_vecIN3c104HalfEfjLi1ELi8EbEEvNS_4cuda6d",
+          0.521,
+          6
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f39layer_norm_grad_input_kernel_vectorizedIffLb0EEEvP",
+          0.5,
+          5
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIN3c104HalfEEESt5arrayIPcLy3EELb0EEEviT0_T1_",
+          0.498,
+          4
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.486,
+          5
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 64,
+      "gemm_launches": 18,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 25.384,
+        "gemm": 8.168,
+        "softmax": 4.721
+      },
+      "device_ms_total": 38.273,
+      "top_kernels_ms": [
+        [
+          "Memcpy DtoD (Device -> Device)",
+          9.311,
+          4
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          9.271,
+          4
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          6.231,
+          4
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          4.721,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayI",
+          4.651,
+          2
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          1.932,
+          12
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.578,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.556,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": true,
+      "kernel_launches": 50,
+      "gemm_launches": 14,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 2.088,
+        "gemm": 8.019,
+        "softmax": 5.023
+      },
+      "device_ms_total": 15.13,
+      "top_kernels_ms": [
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb1ELi32EEEvPT0_PKT_iiiPKbib",
+          5.023,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          3.688,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_tn",
+          2.548,
+          2
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          1.777,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.556,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.497,
+          5
+        ],
+        [
+          "_ZN2at6native45_GLOBAL__N__26985c89_12_attention_cu_6cc79e1a33transform_bias_rescale_qkv_kernelIffLb1EEEvN5torch10header",
+          0.422,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLy3EELb0EEEviT0_T1_",
+          0.378,
+          4
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp32",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": true,
+      "kernel_launches": 50,
+      "gemm_launches": 14,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 2.077,
+        "gemm": 7.985,
+        "softmax": 5.004
+      },
+      "device_ms_total": 15.066,
+      "top_kernels_ms": [
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb1ELi32EEEvPT0_PKT_iiiPKbib",
+          5.004,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_nn",
+          3.681,
+          2
+        ],
+        [
+          "ampere_sgemm_128x128_tn",
+          2.546,
+          2
+        ],
+        [
+          "ampere_sgemm_128x64_tn",
+          1.753,
+          8
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.559,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.484,
+          5
+        ],
+        [
+          "_ZN2at6native45_GLOBAL__N__26985c89_12_attention_cu_6cc79e1a33transform_bias_rescale_qkv_kernelIffLb1EEEvN5torch10header",
+          0.422,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_15CUDAFunctor_addIfEESt5arrayIPcLy3EELb0EEEviT0_T1_",
+          0.378,
+          4
+        ]
+      ]
+    },
+    {
+      "attn_impl": "custom",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 100,
+      "gemm_launches": 17,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 20.95,
+        "gemm": 3.1,
+        "softmax": 4.708
+      },
+      "device_ms_total": 28.758,
+      "top_kernels_ms": [
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_44_GLOBAL__N__99c14716_11_Indexing_cu_2",
+          5.332,
+          4
+        ],
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIfffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbib",
+          4.708,
+          2
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          4.636,
+          4
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          3.59,
+          37
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIN3c104HalfEfEEvRNS_18TensorIteratorB",
+          3.515,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BUnaryFunctorIN3c104HalfES4_S4_NS0_15binary_internal10MulFunctorI",
+          2.331,
+          2
+        ],
+        [
+          "_ZN7cutlass7Kernel2I64cutlass_80_tensorop_f16_s16816gemm_relu_f16_64x64_32x6_nn_align8EEvNT_6ParamsE",
+          1.303,
+          2
+        ],
+        [
+          "ampere_fp16_s16816gemm_fp16_128x64_ldg8_f2f_nn",
+          1.236,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_weights",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "none (explicit matmul + softmax)",
+      "attention_kernels": [],
+      "native_inference_fast_path": false,
+      "kernel_launches": 80,
+      "gemm_launches": 13,
+      "softmax_launches": 2,
+      "device_ms_by_category": {
+        "elementwise_and_other": 6.376,
+        "gemm": 4.407,
+        "softmax": 3.631
+      },
+      "device_ms_total": 14.413,
+      "top_kernels_ms": [
+        [
+          "_ZN43_GLOBAL__N__bcfaaeff_10_SoftMax_cu_0af7be2120softmax_warp_forwardIN3c104HalfEffLi10ELb0ELb0ELi32EEEvPT0_PKT_iiiPKbi",
+          3.631,
+          2
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_27converting_copy_kernel_cudaIfN3c104HalfEEEvRNS_18TensorIteratorB",
+          3.529,
+          27
+        ],
+        [
+          "ampere_fp16_s16816gemm_fp16_128x64_ldg8_f2f_tn",
+          2.426,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          1.492,
+          6
+        ],
+        [
+          "_ZN7cutlass7Kernel2I64cutlass_80_tensorop_f16_s16816gemm_relu_f16_64x64_32x6_nn_align8EEvNT_6ParamsE",
+          1.329,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.481,
+          5
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.263,
+          2
+        ],
+        [
+          "_ZN7cutlass7Kernel2I66cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_128x1_tn_align8EEvNT_6ParamsE",
+          0.244,
+          2
+        ]
+      ]
+    },
+    {
+      "attn_impl": "torch_fast",
+      "dtype": "fp16",
+      "mode": "eval",
+      "seq_len": 1024,
+      "attention_backend": "mem_efficient",
+      "attention_kernels": [
+        "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb1ELi64ELi64ELi64ELb1ELb1EE6ParamsE"
+      ],
+      "native_inference_fast_path": false,
+      "kernel_launches": 74,
+      "gemm_launches": 9,
+      "softmax_launches": 0,
+      "device_ms_by_category": {
+        "elementwise_and_other": 1.603,
+        "fused_attention": 1.575,
+        "gemm": 0.648
+      },
+      "device_ms_total": 3.826,
+      "top_kernels_ms": [
+        [
+          "_Z39fmha_cutlassF_f16_aligned_64x64_rf_sm80N22PyTorchMemEffAttention15AttentionKernelIN7cutlass6half_tENS1_4arch4Sm80ELb",
+          1.575,
+          2
+        ],
+        [
+          "_ZN2at6native53_GLOBAL__N__e58679f9_20_layer_norm_kernel_cu_3ff0b71f28vectorized_layer_norm_kernelIffLb0EEEviT0_PKT_S6_S",
+          0.48,
+          5
+        ],
+        [
+          "_ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_18GeluCUDAKernelImplERNS_18TensorIteratorBaseENS0_8GeluTypeEENKU",
+          0.263,
+          2
+        ],
+        [
+          "_ZN7cutlass7Kernel2I66cutlass_80_wmma_tensorop_f16_s161616gemm_f16_32x32_128x1_tn_align8EEvNT_6ParamsE",
+          0.244,
+          2
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+          0.226,
+          4
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorI",
+          0.199,
+          4
+        ],
+        [
+          "ampere_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_stages_32x1_tn",
+          0.176,
+          2
+        ],
+        [
+          "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_15gpu_kernel_implINS0_15CUDAFunctor_addIfEEEEvRNS_18TensorIteratorBaseE",
+          0.169,
+          2
+        ]
+      ]
+    }
+  ],
+  "metadata": {
+    "torch_version": "2.15.0+cu132",
+    "cuda_version": "13.2",
+    "git_sha": "2108b09",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4070",
+    "compute_capability": "sm89",
+    "tf32_matmul": false,
+    "cudnn_benchmark": false
+  },
+  "note": "one step per row (the same train / eval step attn/bench.py times), batch 32, key-padding mask present; device time summed per kernel category from torch.profiler"
+}

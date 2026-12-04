@@ -12,11 +12,11 @@ venv/
 *.ckpt
 wandb/
 
-# Run outputs are regenerated, not tracked
-results/*.json
-results/*.log
+# Run outputs: the per-run JSON files and logs ARE tracked. Every number in the
+# reports is generated from them by scripts/summarize_results.py, so they are
+# the evidence a reader checks the reports against. Checkpoints stay out --
+# large and regenerable.
 results/*.pt
-!results/.gitkeep
 
 # Figures ARE deliverables ("visualizations" in the course brief), so they
 # are tracked. The demo page's data file is a deliverable too.

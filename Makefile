@@ -1,7 +1,7 @@
 # Common commands. Run `make help` for the list.
 PY := python3
 
-.PHONY: help verify verify-torch test baseline train ablations bench hist synthetic gradnorms queue clean
+.PHONY: help verify verify-torch test baseline train ablations bench probe invariance summary hist synthetic gradnorms queue clean
 
 help:
 	@echo "verify     the Phase 4 gate: equivalence + tests + synthetic oracle"
@@ -10,8 +10,11 @@ help:
 	@echo "baseline   TF-IDF + logistic regression (calibration)"
 	@echo "train      train on IMDb with configs/base.yaml"
 	@echo "synthetic  synthetic tasks + their attention heatmaps"
-	@echo "ablations  Task 4 grid, 5 seeds per arm"
+	@echo "ablations  Task 4 grid + Task 5 accuracy arm, 5 seeds per arm"
 	@echo "bench      Task 5 benchmark (needs a GPU for VRAM numbers)"
+	@echo "probe      which attention kernel each benchmark arm launches (GPU)"
+	@echo "invariance padding invariance of trained models, arms A-D"
+	@echo "summary    regenerate results/summary.md and the figures from results/"
 	@echo "gradnorms  Pre-LN vs Post-LN gradient norms at init"
 	@echo "verify-torch  check the Task 3 claims against your installed PyTorch"
 	@echo "queue      wait for the GPU, then run Tasks 4 and 5 unattended"
@@ -35,10 +38,19 @@ synthetic:
 	$(PY) scripts/synthetic_heatmaps.py
 
 ablations:
-	$(PY) scripts/run_ablations.py --arms padding heads pe --seeds 5
+	$(PY) scripts/run_ablations.py --arms padding heads pe impl --seeds 5 --epochs 3 --resume
 
 bench:
-	$(PY) scripts/benchmark.py --seq-lens 128 256 512 1024
+	$(PY) scripts/benchmark.py --seq-lens 128 256 512 1024 --iters 100
+
+probe:
+	$(PY) scripts/probe_kernels.py
+
+invariance:
+	$(PY) scripts/padding_invariance.py --epochs 3 --seed 0
+
+summary:
+	$(PY) scripts/summarize_results.py
 
 gradnorms:
 	$(PY) scripts/gradient_norms.py --layers 12
