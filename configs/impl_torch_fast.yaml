@@ -1,0 +1,14 @@
+# Task 5 accuracy arm: nn.MultiheadAttention with need_weights=False, which
+# lets PyTorch dispatch to the fused SDPA kernels.
+d_model: 128
+num_heads: 4
+num_layers: 2
+dropout: 0.1
+norm_first: true
+pos_encoding: sinusoidal
+max_len: 256
+attn_impl: torch_fast
+batch_size: 32
+lr: 0.0003
+epochs: 4
+tag: impl_torch_fast

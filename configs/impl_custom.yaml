@@ -1,0 +1,16 @@
+# Task 5 accuracy arm: the from-scratch attention. Identical to base.yaml in
+# every respect except the tag, so the three impl_* arms differ only in which
+# attention implementation runs. All three compute the same function, so test
+# accuracy should be statistically indistinguishable across them.
+d_model: 128
+num_heads: 4
+num_layers: 2
+dropout: 0.1
+norm_first: true
+pos_encoding: sinusoidal
+max_len: 256
+attn_impl: custom
+batch_size: 32
+lr: 0.0003
+epochs: 4
+tag: impl_custom

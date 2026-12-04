@@ -38,6 +38,10 @@ ARMS: Dict[str, List[str]] = {
     "pe": ["pe_sinusoidal.yaml", "pe_learned.yaml", "pe_none.yaml"],
     "padding": ["pad_both.yaml", "pad_nomask.yaml", "pad_nopool.yaml", "pad_neither.yaml"],
     "norm": ["base.yaml", "postln.yaml"],
+    # Task 5's "final test performance": the same model trained with each
+    # attention implementation. Not an ablation in the Task 4 sense, but the
+    # same seeds-and-error-bars discipline applies.
+    "impl": ["impl_custom.yaml", "impl_torch_weights.yaml", "impl_torch_fast.yaml"],
 }
 
 

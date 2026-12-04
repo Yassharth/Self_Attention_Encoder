@@ -24,6 +24,7 @@ __all__ = [
     "Vocabulary",
     "IMDbDataset",
     "SyntheticSequenceDataset",
+    "PadCollate",
     "build_collate_fn",
     "load_imdb",
     "make_imdb_loaders",
@@ -294,7 +295,7 @@ class SyntheticSequenceDataset(Dataset):
 # ---------------------------------------------------------------------------
 
 
-def build_collate_fn(sequence_targets: bool = False, pad_idx: int = PAD_IDX):
+class PadCollate:
     """Dynamic right-padding to the longest sequence in the batch.
 
     Returns ``(input_ids, key_padding_mask, labels)`` where
@@ -303,21 +304,31 @@ def build_collate_fn(sequence_targets: bool = False, pad_idx: int = PAD_IDX):
 
     Right-padding specifically: PyTorch's nested-tensor fast path checks for a
     left-aligned mask, so left-padding would silently disable it.
+
+    A module-level class rather than a closure, so DataLoader workers can
+    pickle it. Where workers are *spawned* rather than forked -- Windows,
+    macOS, and Linux from Python 3.14 -- the collate function is pickled into
+    each worker, and a nested function cannot be. With a closure here, every
+    ``num_workers > 0`` loader crashed on Windows at the first batch.
     """
 
-    def collate(batch):
+    def __init__(self, sequence_targets: bool = False, pad_idx: int = PAD_IDX):
+        self.sequence_targets = sequence_targets
+        self.pad_idx = pad_idx
+
+    def __call__(self, batch):
         sequences = [item[0] for item in batch]
         targets = [item[1] for item in batch]
         max_len = max(len(s) for s in sequences)
 
-        input_ids = torch.full((len(batch), max_len), pad_idx, dtype=torch.long)
+        input_ids = torch.full((len(batch), max_len), self.pad_idx, dtype=torch.long)
         key_padding_mask = torch.ones(len(batch), max_len, dtype=torch.bool)
 
         for i, seq in enumerate(sequences):
             input_ids[i, : len(seq)] = torch.tensor(seq, dtype=torch.long)
             key_padding_mask[i, : len(seq)] = False
 
-        if sequence_targets:
+        if self.sequence_targets:
             # -100 is ignored by cross_entropy, so padded positions contribute
             # no loss.
             labels = torch.full((len(batch), max_len), -100, dtype=torch.long)
@@ -328,7 +339,10 @@ def build_collate_fn(sequence_targets: bool = False, pad_idx: int = PAD_IDX):
 
         return input_ids, key_padding_mask, labels
 
-    return collate
+
+def build_collate_fn(sequence_targets: bool = False, pad_idx: int = PAD_IDX) -> PadCollate:
+    """The collate function for both IMDb and the synthetic tasks."""
+    return PadCollate(sequence_targets=sequence_targets, pad_idx=pad_idx)
 
 
 # ---------------------------------------------------------------------------
@@ -389,6 +403,11 @@ def make_imdb_loaders(
         collate_fn=collate,
         num_workers=num_workers,
         worker_init_fn=seed_worker,
+        # Spawned workers re-import torch and re-receive the dataset every time
+        # a loader is iterated -- several seconds per epoch on Windows. Keep
+        # them alive instead. Data order is unaffected: shuffling happens in
+        # the main process, workers only collate.
+        persistent_workers=num_workers > 0,
     )
     train_loader = DataLoader(train_ds, shuffle=True, generator=generator, **common)
     val_loader = DataLoader(val_ds, shuffle=False, **common)

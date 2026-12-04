@@ -90,6 +90,17 @@ def train_classifier(
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     seed_everything(cfg.seed)
 
+    # The shuffle order comes from the loader's own generator, which
+    # seed_everything does not touch. Loaders are built once and shared across
+    # every run of an ablation, so without this the data order of a run would
+    # depend on how many runs came before it: seed k would not be paired across
+    # arms, and a resumed grid would not reproduce an uninterrupted one.
+    # Re-seeding it in place (the sampler holds the same object) ties the data
+    # order to cfg.seed alone.
+    generator = getattr(train_loader, "generator", None)
+    if generator is not None:
+        generator.manual_seed(cfg.seed)
+
     model = build_model(cfg, vocab_size).to(device)
     n_params = count_parameters(model)
 

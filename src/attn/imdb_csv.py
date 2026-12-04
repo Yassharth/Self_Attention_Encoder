@@ -174,6 +174,7 @@ def make_imdb_csv_loaders(
         collate_fn=collate,
         num_workers=num_workers,
         worker_init_fn=seed_worker if num_workers else None,
+        persistent_workers=num_workers > 0,
     )
 
     loaders = (
