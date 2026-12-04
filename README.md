@@ -24,6 +24,7 @@ Every document the course brief asks for, and where it lives.
 | **Visualizations** | [`figures/`](figures/) — architecture diagram, loss curves, attention heatmaps, ablation plots, memory/time scaling |
 | **Presentations** | the review decks, below |
 | **Action plan** | [`docs/action_plan.md`](docs/action_plan.md) — the phased plan and its gates |
+| **Review 3 companion** | <https://claude.ai/artifact/CMypEeP35UFJZSpeMzJB4x> — the notation and every slide in plain language |
 
 Requirement-by-requirement status, including what still needs a CUDA device, is
 in [`docs/course_brief.md` §6](docs/course_brief.md#6-requirement--deliverable-traceability).
@@ -37,7 +38,7 @@ repository owner):
 | --- | --- | --- |
 | **Review 1** | Problem, literature, dataset, formulation | <https://claude.ai/artifact/R43aVp5CpGNsJBAe8Da9aJ> |
 | **Review 2** | Tasks 1–3 with the verified implementation | <https://claude.ai/artifact/H9nW5eNsXVVoVPz5u6aXWb> |
-| **Review 3** | Tasks 4 and 5 | pending the GPU run |
+| **Review 3** | Tasks 4 and 5, from the measured results | <https://claude.ai/artifact/V2PQQ8TyUGC9uBGAAupLsE> |
 
 Each deck exports to PDF or PowerPoint from its own menu, which is the route to
 a printed copy or a file committed here.

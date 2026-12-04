@@ -209,7 +209,7 @@ marked as such.
 | Report | `docs/final_report.md` (all 5 tasks), `docs/task3_report.md`, `docs/benchmark_report.md` | ✅ |
 | Github.io demo page | `docs/index.html` + `docs/data/attention.json` | ✅ |
 | Visualizations | `figures/` — 15 figures, tracked deliberately (see `.gitignore`) | ✅ |
-| Presentations | Review 1 and Review 2 decks — links in `README.md` | ⚠️ Review 3 pending |
+| Presentations | Review 1, 2 and 3 decks — links in `README.md` | ✅ |
 | 10 easy + 10 medium LeetCode (Python) | outside this repository | ⏳ |
 | Task 3 viva on reference models | `docs/task3_report.md` is the study text | ✅ |
 
