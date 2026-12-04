@@ -43,6 +43,24 @@ repository owner):
 Each deck exports to PDF or PowerPoint from its own menu, which is the route to
 a printed copy or a file committed here.
 
+### Rebuilding the demo page
+
+`docs/data/attention.json` is precomputed, so the demo page needs no model at
+runtime. The committed copy came from an early CSV-split run. To rebuild it from
+a model trained on the official split:
+
+```bash
+python scripts/train_imdb.py --config configs/base.yaml --seed 0 --save-checkpoint
+python scripts/export_attention.py \
+    --checkpoint results/model_base_seed0.pt \
+    --vocab results/vocab_base.json
+```
+
+The first command prints the second with the paths filled in. Checkpoints are
+gitignored, so neither the ablation runner nor the padding-invariance script
+leaves one behind — they train in-process and discard the model. This flag is
+the only thing that writes one on the official-split path.
+
 ---
 
 ## The claim this repository makes
@@ -77,6 +95,9 @@ python scripts/baseline.py
 
 # 3. Train on IMDb
 python scripts/train_imdb.py --config configs/base.yaml --save-figures
+
+# 3b. ...and keep the model, if you want to rebuild the demo page from it
+python scripts/train_imdb.py --config configs/base.yaml --save-checkpoint
 
 # 4. Ablations (Task 4), plus Task 5's accuracy arm — 5 seeds per arm
 python scripts/run_ablations.py --arms padding heads pe impl --seeds 5 --epochs 3 --resume

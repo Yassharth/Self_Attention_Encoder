@@ -43,6 +43,9 @@ def main() -> int:
     p.add_argument("--cache-dir", default=None, help="Hugging Face datasets cache")
     p.add_argument("--save-figures", action="store_true",
                    help="write loss curve and attention heatmaps to figures/")
+    p.add_argument("--save-checkpoint", action="store_true",
+                   help="write results/model_<tag>_seed<n>.pt, which "
+                        "scripts/export_attention.py needs to rebuild the demo page")
     args = p.parse_args()
 
     cfg = load_config(args.config, seed=args.seed, epochs=args.epochs, tag=args.tag)
@@ -89,6 +92,17 @@ def main() -> int:
               "Verify there is no test leakage.")
     else:
         print("  Inside the expected 83-88% band.")
+
+    if args.save_checkpoint:
+        ckpt = ROOT / "results" / f"model_{cfg.tag}_seed{cfg.seed}.pt"
+        torch.save(
+            {"state_dict": result["model"].state_dict(), "config": cfg.to_dict()},
+            ckpt,
+        )
+        vocab_path = ROOT / "results" / f"vocab_{cfg.tag}.json"
+        print(f"  checkpoint -> {ckpt}")
+        print("\n  rebuild the demo page with:")
+        print(f"    python scripts/export_attention.py \\\n           --checkpoint {ckpt} \\\n           --vocab {vocab_path}")
 
     if args.save_figures:
         _save_figures(result["model"], test_loader, vocab, cfg, device, result)
