@@ -24,7 +24,7 @@ Every document the course brief asks for, and where it lives.
 | **Visualizations** | [`figures/`](figures/) — architecture diagram, loss curves, attention heatmaps, ablation plots, memory/time scaling |
 | **Presentations** | the review decks, below |
 | **Action plan** | [`docs/action_plan.md`](docs/action_plan.md) — the phased plan and its gates |
-| **Review 3 companion** | <https://claude.ai/artifact/CMypEeP35UFJZSpeMzJB4x> — the notation and every slide in plain language |
+| **Review 3 companion** | [`docs/review3_plain_language.md`](docs/review3_plain_language.md) — the notation (N, L, E, H, d_k) and every slide in plain language · [live copy](https://claude.ai/artifact/CMypEeP35UFJZSpeMzJB4x) |
 
 Requirement-by-requirement status, including what still needs a CUDA device, is
 in [`docs/course_brief.md` §6](docs/course_brief.md#6-requirement--deliverable-traceability).
